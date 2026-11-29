@@ -15,6 +15,8 @@ const s3KeyFromURL = (url) => url.split(process.env.S3_BUCKET + "/")[1];
 router.get("/", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
+    const requireUserToken = req.query?.requireUserToken == "true";
+    if (!user_token && requireUserToken) return res.status(500).json({error: "Missing cookie"});
     const factoryEvent = await FactoryEvent.findOne().sort({date: -1}).select(["name", "active", "progresses", "parts", "locations"]).lean();
     if (!factoryEvent || !factoryEvent.active) {
       return res.status(200).json({factoryEvent: null});

@@ -259,8 +259,8 @@ const Project = (props) => {
                 className={`projectLink projectLink${project.links?.[linkType] && project.links[linkType] != "" ? "Active" : "Inactive"}`}
                 onClick={() => projectLinkClicked(linkType)}
               >
-                <img src={linkIcons[linkType]} className="projectLinkIcon" onLoad={onNecessaryReady} />
-                <p className="projectLinkText">{linkType.toUpperCase()}</p>
+                <img src={linkIcons[linkType]} style={{opacity: project.factoryPart && project.factoryLocation == 3 + index ? 0 : 1}} className="projectLinkIcon" onLoad={onNecessaryReady} />
+                <p className="projectLinkText" style={{opacity: project.factoryPart && project.factoryLocation == 3 + index ? 0 : 1}}>{linkType.toUpperCase()}</p>
                 {project?.factoryLocation == 3 + index && <FactoryPart location={3} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
               </div>
             )}
@@ -269,8 +269,8 @@ const Project = (props) => {
               className={`projectLink projectPlayButton projectLink${project.content && project.content.length > 0 ? "Active" : "Inactive"}`}
               onClick={onPlayerOpen}
             >
-              <img src={ViewIcon} className="projectLinkIcon" onLoad={onNecessaryReady} />
-              <p className="projectLinkText">{project.icon == "photos" || project.icon == "art" ? "VIEW" : "PLAY"}</p>
+              <img src={ViewIcon} style={{opacity: project.factoryPart && project.factoryLocation == 6 ? 0 : 1}} className="projectLinkIcon" onLoad={onNecessaryReady} />
+              <p className="projectLinkText" style={{opacity: project.factoryPart && project.factoryLocation == 6 ? 0 : 1}}>{project.icon == "photos" || project.icon == "art" ? "VIEW" : "PLAY"}</p>
               {project?.factoryLocation == 6 && <FactoryPart location={3} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
             </div>
             {project?.factoryLocation == 2 && <FactoryPart location={project.factoryLocation} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}

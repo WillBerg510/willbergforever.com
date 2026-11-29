@@ -3,7 +3,7 @@ import createHash from "./createHash.js";
 
 const factoryAPI = {
   getFactoryEvent: async () => {
-    return await API.get("/factory");
+    return await API.get("/factory?requireUserToken=true");
   },
 
   getContent: async (eventId) => {

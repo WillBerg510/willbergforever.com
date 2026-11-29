@@ -190,7 +190,7 @@
 }
 
 .projectFactoryPart.location1 {
-  right: 0.5em;
+  right: 0.3em;
   top: 0;
   bottom: 0;
   margin: auto 0;
@@ -397,7 +397,7 @@
   object-fit: contain;
   margin: 0 0 0.1em 0;
   filter: brightness(20%);
-  transition: filter 0.15s ease-out;
+  transition: filter 0.15s ease-out, opacity 0.5s ease-in-out;
 }
 
 .projectLinkText {
@@ -406,7 +406,7 @@
   font-size: 1em;
   margin: 0;
   color: #333333;
-  transition: color 0.15s ease-out;
+  transition: color 0.15s ease-out, opacity 0.5s ease-in-out;
 }
 
 .projectLinkActive {
