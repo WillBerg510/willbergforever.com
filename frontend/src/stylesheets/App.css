@@ -62,7 +62,12 @@ textarea {
   transition: background-color 0.35s ease-in-out;
 }
 
-.windowOnTop.results {
+.windowOnTop.hiddenImmediate {
+  pointer-events: none;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.windowOnTop.return {
   transition: background-color 0.35s ease-in-out;
 }
 

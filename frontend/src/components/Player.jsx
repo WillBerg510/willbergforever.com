@@ -12,7 +12,7 @@ import FullscreenIcon from "../assets/Fullscreen.svg";
 import ExitFullscreenIcon from "../assets/Exit Fullscreen.svg";
 import BackIcon from "../assets/Back.svg";
 
-const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, loader, userRefresh, factoryMode }) => {
+const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnabled, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, userRefresh, factoryMode, closeWindows }) => {
   const [contentReady, setContentReady] = useState(0);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [position, setPosition] = useState(0);
@@ -49,7 +49,6 @@ const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, l
           return res.data.project;
         });
       }
-      
     },
     retry: (count, error) => {
       if (error.response.status == 500 && count < 1) {
@@ -79,7 +78,7 @@ const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, l
       } else if (e.code == "ArrowLeft" || e.code == "KeyA") {
         galleryPrev();
       } else if (e.code == "KeyF") {
-        toggleFullscreen();
+        if (!miniplayer) toggleFullscreen();
       } else if (e.code == "KeyR") {
         rewind();
         showButtons();
@@ -107,7 +106,9 @@ const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, l
   }, [projectLoaded]);
 
   useEffect(() => {
-    if (project) setProjectLoaded(true);
+    if (project) {
+      setProjectLoaded(true);
+    }
   }, [project]);
 
   useEffect(() => {
@@ -125,6 +126,10 @@ const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, l
   useEffect(() => {
     loopingRef.current = looping;
   }, [looping]);
+
+  useEffect(() => {
+    if (project && setMiniplayerEligible) setMiniplayerEligible((project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio")));
+  }, [project, contentType]);
 
   const processMedia = (media) => {
     const handleTimeUpdate = () => {
@@ -279,6 +284,7 @@ const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, l
 
   const backToProject = () => {
     closeWindows();
+    if (!miniplayerEnabled) setOpenPlayer(null);
     if (!factoryMode) setOpenProject(project_id);
     else setOpenMiscWindow("factory");
   };
@@ -292,16 +298,25 @@ const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, l
     rewind();
   };
 
+  const toggleMiniplayer = () => {
+    setMiniplayerEnabled(prev => !prev);
+  }
+
   return (
     <div style={{
       display: contentType ? "flex" : "none",
       '--project-color': factoryMode ? "#cccccb" : regions.filter(region => region.code == project?.region?.split("-")[0])[0]?.color || null,
-    }} key={`${project_id}-player`} className={`playerWindow ${loader && "playerLoader"}`} onClick={receiveClick}>
+    }} className={`playerWindow ${loader && "playerLoader"} ${miniplayer && "projectMiniplayer"}`} onClick={receiveClick}>
       {project && <div className="projectPlayer">
         <div className="playerHeader">
           <div className="playerHeaderButton" onClick={backToProject}>BACK</div>
-          <h1 className="playerTitle">{project.name.toUpperCase()}</h1>
-          <div className="playerHeaderButton" onClick={closeWindows}>CLOSE</div>
+          <div className="playerTitleScroller">
+            <div className="playerTitleTrack">
+              <h1 className="playerTitle playerTitleTwo">{project.name.toUpperCase()}</h1>
+              <h1 className="playerTitle">{project.name.toUpperCase()}</h1>
+            </div>
+          </div>
+          <div className="playerHeaderButton" onClick={exitPlayer}>CLOSE</div>
         </div>
         <div className={`playerContent ${(contentReady >= (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) && "playerContentReady"} ${fullscreen && "playerContentFullscreen"}`}>
           <div className={`fullscreenInterface ${fullscreen && "fullscreenInterfaceOpen"} ${fullscreen && !buttonsShown && "fullscreenInterfaceFocus"}`} ref={fullscreenRef} onMouseMove={showButtons} onClick={showButtons}>
@@ -390,9 +405,15 @@ const Player = ({ project_id, closeWindows, setOpenProject, setOpenMiscWindow, l
               <div className="playerGalleryButton" onClick={galleryNext}><img className="playerGalleryButtonIcon" src={PlayIcon} /></div>
             </div>
           </>}
-          {project.contentType == "musicVideo" && <div className="playerSideButton playerSwitchButton" onClick={switchContentType}>
+          <div className="playerLeftButtons">
+            {project.contentType == "musicVideo" && <div className="playerSideButton playerSwitchButton" onClick={switchContentType}>
             <p>{contentType == "audio" ? "SWITCH TO VIDEO" : "SWITCH TO AUDIO"}</p>
-          </div>}
+            </div>}
+            {(project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio")) && <div className="playerSideButton toggleMiniplayerButton" onClick={toggleMiniplayer}>
+              <div className={`checkbox ${miniplayerEnabled && "enabled"}`}>✔</div>
+              <p>CONTINUE WHEN CLOSED</p>
+            </div>}
+          </div>
           <div className="playerSideButton playerFullscreenButton" onClick={toggleFullscreen}><img className="playerSideButtonIcon" src={FullscreenIcon} /></div>
         </div>
       </div>}
