@@ -21,7 +21,7 @@ const linkIcons = {
 }
 
 const Project = (props) => {
-  const { project_id, userRefresh, isAdmin, setOpenPlayer, closeWindows, setMiniplayer } = props;
+  const { project_id, userRefresh, isAdmin, setOpenPlayer, closeWindows, setMiniplayer, setPlayerIndex } = props;
   const client = useQueryClient();
   const [reactionStates, setReactionStates] = useState({});
   const [reactionNums, setReactionNums] = useState({});
@@ -164,6 +164,7 @@ const Project = (props) => {
   };
 
   const onPlayerOpen = () => {
+    setPlayerIndex(prev => 2 / prev);
     setMiniplayer(false);
     closeWindows();
     setOpenPlayer(project_id);

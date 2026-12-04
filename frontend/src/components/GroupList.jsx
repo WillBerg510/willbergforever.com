@@ -21,7 +21,7 @@ const icons = {
 }
 
 const GroupList = (props) => {
-  const {group, groupProjects, setOpenProject, setOpenPlayer, getGroupProjects, setMenu} = props;
+  const {group, groupProjects, setOpenProject, setOpenPlayer, setMiniplayer, getGroupProjects, setMenu, setPlayerIndex} = props;
   const groups = Object.entries(projectGroups);
   const currentGroupIndex = groups.findIndex(([groupId, groupInfo]) => groupInfo.name == group);
   const currentGroup = groups[currentGroupIndex]?.[1];
@@ -67,7 +67,9 @@ const GroupList = (props) => {
     if (projectLink) {
       window.open(projectLink, "_blank");
     } else {
+      setPlayerIndex(prev => 2 / prev);
       setOpenPlayer(projectId);
+      setMiniplayer(false);
     }
   };
 

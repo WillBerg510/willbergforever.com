@@ -51,6 +51,8 @@ function App() {
   const [miniplayer, setMiniplayer] = useState(false);
   const [miniplayerEnabled, setMiniplayerEnabled] = useState(false);
   const [miniplayerEligible, setMiniplayerEligible] = useState(false);
+  const [playerReturningFromMiniplayer, setPlayerReturningFromMiniplayer] = useState(false);
+  const [playerIndex, setPlayerIndex] = useState(1);
   const client = useQueryClient();
   const navigate = useNavigate();
 
@@ -130,9 +132,14 @@ function App() {
   };
 
   const closeWindows = () => {
+    setPlayerReturningFromMiniplayer(false);
     setOpenProject(null);
     setFactoryMode(false);
     setOpenMiscWindow(null);
+  };
+
+  const returnPlayerFromMiniplayer = () => {
+    setPlayerReturningFromMiniplayer(true);
   };
 
   const exitPlayer = () => {
@@ -273,7 +280,7 @@ function App() {
       }
       <AnimatePresence>
         {(menu != "Map" && menu != "More Groups" && menu != "About") &&
-          <GroupList group={menu} groupProjects={groupProjects} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} getGroupProjects={getGroupProjects} setMenu={setMenu} />
+          <GroupList group={menu} groupProjects={groupProjects} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} setMiniplayer={setMiniplayer} getGroupProjects={getGroupProjects} setMenu={setMenu} setPlayerIndex={setPlayerIndex} />
         }
       </AnimatePresence>
       <AnimatePresence>
@@ -286,11 +293,19 @@ function App() {
           <About />
         }
       </AnimatePresence>
-      {openPlayer && <div className={`windowOnTop ${miniplayer ? "hidden" : (!miniplayer && openProject) && "hiddenImmediate"}`} onClick={exitPlayer}>
-        {openPlayer && <Player key={`${openPlayer}-player`} project_id={openPlayer} miniplayer={miniplayer} exitPlayer={exitPlayer} miniplayerEnabled={miniplayerEnabled} setMiniplayerEnabled={setMiniplayerEnabled} setMiniplayerEligible={setMiniplayerEligible} closeWindows={closeWindows} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} userRefresh={userRefresh} factoryMode={factoryMode} setOpenMiscWindow={setOpenMiscWindow} />}
+      {openPlayer && <div
+        className={`windowOnTop ${miniplayer ? "hidden" : openProject ? "hiddenImmediate" : playerReturningFromMiniplayer && "return"}`}
+        onClick={exitPlayer}
+        onTransitionEnd={(event) => {
+          if (event.target == event.currentTarget && event.propertyName == "background-color") {
+            setPlayerReturningFromMiniplayer(false);
+          }
+        }}
+      >
+        {openPlayer && <Player key={`${openPlayer}-player-${playerIndex}`} project_id={openPlayer} miniplayer={miniplayer} setMiniplayer={setMiniplayer} onMiniplayerReturn={returnPlayerFromMiniplayer} exitPlayer={exitPlayer} miniplayerEnabled={miniplayerEnabled} setMiniplayerEnabled={setMiniplayerEnabled} miniplayerEligible={miniplayerEligible} setMiniplayerEligible={setMiniplayerEligible} closeWindows={closeWindows} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} userRefresh={userRefresh} factoryMode={factoryMode} setOpenMiscWindow={setOpenMiscWindow} />}
       </div>}
       {openProject && <div className={"windowOnTop"} onClick={closeWindows}>
-        {openProject && <Project project_id={openProject} key={openProject} closeWindows={closeWindows} userRefresh={userRefresh} isAdmin={isAdmin} setOpenPlayer={setOpenPlayer} setMiniplayer={setMiniplayer} />}
+        {openProject && <Project project_id={openProject} key={openProject} setPlayerIndex={setPlayerIndex} closeWindows={closeWindows} userRefresh={userRefresh} isAdmin={isAdmin} setOpenPlayer={setOpenPlayer} setMiniplayer={setMiniplayer} />}
       </div>}
       {(openMiscWindow == "updates") && <div className="windowOnTop" onClick={closeWindows}>
         <UpdatesBox allUpdatesOpen={true} isAdmin={isAdmin} full={true} toggleSeeMore={toggleSeeMore} userVerifyFailed={userVerifyFailed} userRefresh={userRefresh} closeWindows={closeWindows} />

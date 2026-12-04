@@ -11,8 +11,9 @@ import LoopIcon from "../assets/Loop.svg";
 import FullscreenIcon from "../assets/Fullscreen.svg";
 import ExitFullscreenIcon from "../assets/Exit Fullscreen.svg";
 import BackIcon from "../assets/Back.svg";
+import CloseIcon from "../assets/Close.svg";
 
-const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnabled, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, userRefresh, factoryMode, closeWindows }) => {
+const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, miniplayerEnabled, setMiniplayerEnabled, miniplayerEligible, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, userRefresh, factoryMode, closeWindows }) => {
   const [contentReady, setContentReady] = useState(0);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [position, setPosition] = useState(0);
@@ -24,6 +25,9 @@ const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnable
   const [buttonsShown, setButtonsShown] = useState(false);
   const [contentType, setContentType] = useState(null);
   const [projectLoaded, setProjectLoaded] = useState(false);
+  const [miniplayerReturning, setMiniplayerReturning] = useState(false);
+  const [playerContentOpenComplete, setPlayerContentOpenComplete] = useState(false);
+  const [miniplayerTitleScrolling, setMiniplayerTitleScrolling] = useState(false);
   const queryClient = useQueryClient();
 
   const mediaRef = useRef(null);
@@ -36,6 +40,7 @@ const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnable
   const fullscreenRef = useRef(null);
   const buttonsRef = useRef(0);
   const buttonsHoverRef = useRef(false);
+  const miniplayerRef = useRef(miniplayer);
   const destructorRef = useRef(() => {});
 
   const { data: project } = useQuery({
@@ -78,7 +83,7 @@ const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnable
       } else if (e.code == "ArrowLeft" || e.code == "KeyA") {
         galleryPrev();
       } else if (e.code == "KeyF") {
-        if (!miniplayer) toggleFullscreen();
+        if (!miniplayerRef.current) toggleFullscreen();
       } else if (e.code == "KeyR") {
         rewind();
         showButtons();
@@ -126,6 +131,10 @@ const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnable
   useEffect(() => {
     loopingRef.current = looping;
   }, [looping]);
+
+  useEffect(() => {
+    miniplayerRef.current = miniplayer;
+  }, [miniplayer]);
 
   useEffect(() => {
     if (project && setMiniplayerEligible) setMiniplayerEligible((project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio")));
@@ -284,7 +293,7 @@ const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnable
 
   const backToProject = () => {
     closeWindows();
-    if (!miniplayerEnabled) setOpenPlayer(null);
+    if (!miniplayerEnabled || !miniplayerEligible) setOpenPlayer(null);
     if (!factoryMode) setOpenProject(project_id);
     else setOpenMiscWindow("factory");
   };
@@ -293,6 +302,7 @@ const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnable
     mediaRef.current.pause();
     setPlaying(false);
     setContentReady(0);
+    setPlayerContentOpenComplete(false);
     if (contentType == "audio") setContentType("video");
     else setContentType("audio");
     rewind();
@@ -302,23 +312,50 @@ const Player = ({ project_id, miniplayer, miniplayerEnabled, setMiniplayerEnable
     setMiniplayerEnabled(prev => !prev);
   }
 
+  const reopenPlayer = () => {
+    setMiniplayerReturning(true);
+    setMiniplayerTitleScrolling(true);
+    onMiniplayerReturn?.();
+    setMiniplayer(false);
+  };
+
+  const onTitleAnimationEnd = (event) => {
+    if (event.animationName == "playerTitleTrackFadeOut") {
+      setMiniplayerTitleScrolling(false);
+    } else if (event.animationName == "playerTitleTrackFadeIn") {
+      setMiniplayerReturning(false);
+    }
+  };
+
+  const onPlayerContentAnimationEnd = (event) => {
+    if (event.animationName == "playerContentOpen") {
+      setPlayerContentOpenComplete(true);
+    }
+  };
+
   return (
     <div style={{
       display: contentType ? "flex" : "none",
       '--project-color': factoryMode ? "#cccccb" : regions.filter(region => region.code == project?.region?.split("-")[0])[0]?.color || null,
-    }} className={`playerWindow ${loader && "playerLoader"} ${miniplayer && "projectMiniplayer"}`} onClick={receiveClick}>
+    }} className={`playerWindow ${playerContentOpenComplete && "playerContentOpenComplete"} ${loader && "playerLoader"} ${miniplayer && "projectMiniplayer"} ${miniplayerReturning && "projectMiniplayerReturn"}`} onClick={receiveClick}>
+      <button className="miniplayerActionButton miniplayerReopenButton" onClick={reopenPlayer}>
+        <img className="playerControlIcon" src={FullscreenIcon} />
+      </button>
+      <button className="miniplayerActionButton miniplayerCloseButton" onClick={exitPlayer}>
+        <img className="playerControlIcon" src={CloseIcon} />
+      </button>
       {project && <div className="projectPlayer">
         <div className="playerHeader">
-          <div className="playerHeaderButton" onClick={backToProject}>BACK</div>
+          <div className="playerHeaderButton playerHeaderLeft" onClick={backToProject}>BACK</div>
           <div className="playerTitleScroller">
-            <div className="playerTitleTrack">
+            <div className={`playerTitleTrack ${(miniplayer || miniplayerTitleScrolling) && "playerTitleTrackScrolling"}`}>
               <h1 className="playerTitle playerTitleTwo">{project.name.toUpperCase()}</h1>
-              <h1 className="playerTitle">{project.name.toUpperCase()}</h1>
+              <h1 className="playerTitle playerTitleOne" onAnimationEnd={onTitleAnimationEnd}>{project.name.toUpperCase()}</h1>
             </div>
           </div>
-          <div className="playerHeaderButton" onClick={exitPlayer}>CLOSE</div>
+          <div className="playerHeaderButton playerHeaderRight" onClick={exitPlayer}>CLOSE</div>
         </div>
-        <div className={`playerContent ${(contentReady >= (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) && "playerContentReady"} ${fullscreen && "playerContentFullscreen"}`}>
+        <div className={`playerContent ${(contentReady >= (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) && "playerContentReady"} ${fullscreen && "playerContentFullscreen"}`} onAnimationEnd={onPlayerContentAnimationEnd}>
           <div className={`fullscreenInterface ${fullscreen && "fullscreenInterfaceOpen"} ${fullscreen && !buttonsShown && "fullscreenInterfaceFocus"}`} ref={fullscreenRef} onMouseMove={showButtons} onClick={showButtons}>
             <div className="playerContentGrid">
               {contentType == "video" ? <video className="playerImage" ref={mediaRef} src={project.content[0]} onSeeked={onContentReady} onLoadedData={onVideoLoaded} onClick={playPause} />
