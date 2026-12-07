@@ -35,6 +35,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
   const slidingRef = useRef(false);
   const playingRef = useRef(false);
   const positionRef = useRef(0);
+  const lastPositionUpdateRef = useRef(0);
   const loopingRef = useRef(false);
   const isFullscreenRef = useRef(false);
   const fullscreenRef = useRef(null);
@@ -143,7 +144,14 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
   const processMedia = (media) => {
     const handleTimeUpdate = () => {
       if (!slidingRef.current) {
-        setPosition(Math.min(durationRef.current, media.currentTime));
+        const currentTime = Math.min(durationRef.current, media.currentTime);
+        positionRef.current = currentTime;
+
+        const now = performance.now();
+        if (now - lastPositionUpdateRef.current >= 50) {
+          lastPositionUpdateRef.current = now;
+          setPosition(currentTime);
+        }
       }
     };
 

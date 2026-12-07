@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router-dom';
 import factoryAPI from '../api/FactoryAPI.js';
 import factoryParts from '../constants/factoryParts.js';
 
-const Factory = ({ closeWindows, isAdmin, openFactoryPlayer }) => {
+const Factory = (props) => {
+  const { closeWindows, isAdmin, openFactoryPlayer, userRefresh } = props;
   const navigate = useNavigate();
   
   const { data: factoryEvent, isPending, isError } = useQuery({

@@ -314,7 +314,7 @@ function App() {
         <DailyRaces closeWindows={closeWindows} getRace={getRace} userRefresh={userRefresh} />
       </div>}
       {(openMiscWindow == "factory") && <div className="windowOnTop" onClick={closeWindows}>
-        <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} />
+        <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} userRefresh={userRefresh} />
       </div>}
       {(initialLoad > 0 && beginLoad) && <>
         <Player project_id="6a5d8bec5882a9c7eed13cba" loader={true} userRefresh={userRefresh} />
