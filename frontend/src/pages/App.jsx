@@ -10,6 +10,7 @@ import projectsAPI from '../api/ProjectsAPI.js';
 import racesAPI from '../api/RacesAPI.js';
 import UpdatesBox from '../components/UpdatesBox.jsx';
 import DailyRaces from '../components/DailyRaces.jsx';
+import Factory from '../components/Factory.jsx';
 import RaceBox from '../components/RaceBox.jsx';
 import Island from '../components/Island.jsx';
 import Project from '../components/Project.jsx';
@@ -27,6 +28,7 @@ function App() {
   const [allUpdatesOpen, setAllUpdatesOpen] = useState(false);
   const [openProject, setOpenProject] = useState(null);
   const [openPlayer, setOpenPlayer] = useState(null);
+  const [factoryMode, setFactoryMode] = useState(false);
   const [openMiscWindow, setOpenMiscWindow] = useState(null);
   const [initialLoad, setInitialLoad] = useState(imagesToLoad.length);
   const [beginLoad, setBeginLoad] = useState(false);
@@ -46,6 +48,11 @@ function App() {
   const [raceTime, setRaceTime] = useState(-1);
   const [raceResults, setRaceResults] = useState(null);
   const [doStrikeThrough, setDoStrikeThrough] = useState(false);
+  const [miniplayer, setMiniplayer] = useState(false);
+  const [miniplayerEnabled, setMiniplayerEnabled] = useState(false);
+  const [miniplayerEligible, setMiniplayerEligible] = useState(false);
+  const [playerReturningFromMiniplayer, setPlayerReturningFromMiniplayer] = useState(false);
+  const [playerIndex, setPlayerIndex] = useState(1);
   const client = useQueryClient();
   const navigate = useNavigate();
 
@@ -125,10 +132,30 @@ function App() {
   };
 
   const closeWindows = () => {
+    setPlayerReturningFromMiniplayer(false);
     setOpenProject(null);
-    setOpenPlayer(null);
+    setFactoryMode(false);
     setOpenMiscWindow(null);
   };
+
+  const returnPlayerFromMiniplayer = () => {
+    setPlayerReturningFromMiniplayer(true);
+  };
+
+  const exitPlayer = () => {
+    if (miniplayerEnabled && miniplayerEligible) {
+      if (miniplayer) {
+        setMiniplayer(false);
+        setOpenPlayer(null);
+      } else {
+        setMiniplayer(true);
+      }
+    } else {
+      setMiniplayer(false);
+      setOpenPlayer(null);
+    }
+    closeWindows();
+  }
 
   const onElementLoad = () => {
     setInitialLoad(prev => Math.max(prev - 1, 0));
@@ -204,6 +231,13 @@ function App() {
     }
   };
 
+  const openFactoryPlayer = (projectId) => {
+    setOpenMiscWindow(null);
+    setFactoryMode(true);
+    setMiniplayer(false);
+    setOpenPlayer(projectId);
+  }
+
   useEffect(() => {
     setTimeout(() => {
       setBeginLoad(true);
@@ -247,7 +281,7 @@ function App() {
       }
       <AnimatePresence>
         {(menu != "Map" && menu != "More Groups" && menu != "About") &&
-          <GroupList group={menu} groupProjects={groupProjects} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} getGroupProjects={getGroupProjects} setMenu={setMenu} />
+          <GroupList group={menu} groupProjects={groupProjects} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} setMiniplayer={setMiniplayer} getGroupProjects={getGroupProjects} setMenu={setMenu} setPlayerIndex={setPlayerIndex} />
         }
       </AnimatePresence>
       <AnimatePresence>
@@ -260,15 +294,28 @@ function App() {
           <About />
         }
       </AnimatePresence>
-      {(openProject || openPlayer) && <div className="windowOnTop" onClick={closeWindows}>
-        {openProject && <Project project_id={openProject} key={openProject} closeWindows={closeWindows} userRefresh={userRefresh} isAdmin={isAdmin} setOpenPlayer={setOpenPlayer} />}
-        {openPlayer && <Player project_id={openPlayer} closeWindows={closeWindows} setOpenProject={setOpenProject} userRefresh={userRefresh} />}
+      {openPlayer && <div
+        className={`windowOnTop ${miniplayer ? "hidden" : openProject ? "hiddenImmediate" : playerReturningFromMiniplayer && "return"}`}
+        onClick={exitPlayer}
+        onTransitionEnd={(event) => {
+          if (event.target == event.currentTarget && event.propertyName == "background-color") {
+            setPlayerReturningFromMiniplayer(false);
+          }
+        }}
+      >
+        {openPlayer && <Player key={`${openPlayer}-player-${playerIndex}`} project_id={openPlayer} miniplayer={miniplayer} setMiniplayer={setMiniplayer} onMiniplayerReturn={returnPlayerFromMiniplayer} exitPlayer={exitPlayer} miniplayerEnabled={miniplayerEnabled} setMiniplayerEnabled={setMiniplayerEnabled} miniplayerEligible={miniplayerEligible} setMiniplayerEligible={setMiniplayerEligible} closeWindows={closeWindows} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} userRefresh={userRefresh} factoryMode={factoryMode} setOpenMiscWindow={setOpenMiscWindow} />}
+      </div>}
+      {openProject && <div className={"windowOnTop"} onClick={closeWindows}>
+        {openProject && <Project project_id={openProject} key={openProject} setPlayerIndex={setPlayerIndex} closeWindows={closeWindows} userRefresh={userRefresh} isAdmin={isAdmin} setOpenPlayer={setOpenPlayer} setMiniplayer={setMiniplayer} />}
       </div>}
       {(openMiscWindow == "updates") && <div className="windowOnTop" onClick={closeWindows}>
         <UpdatesBox allUpdatesOpen={true} isAdmin={isAdmin} full={true} toggleSeeMore={toggleSeeMore} userVerifyFailed={userVerifyFailed} userRefresh={userRefresh} closeWindows={closeWindows} />
       </div>}
       {(openMiscWindow == "races") && <div className="windowOnTop" onClick={closeWindows}>
         <DailyRaces closeWindows={closeWindows} getRace={getRace} userRefresh={userRefresh} />
+      </div>}
+      {(openMiscWindow == "factory") && <div className="windowOnTop" onClick={closeWindows}>
+        <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} userRefresh={userRefresh} />
       </div>}
       {(initialLoad > 0 && beginLoad) && <>
         <Player project_id="6a5d8bec5882a9c7eed13cba" loader={true} userRefresh={userRefresh} />
@@ -283,7 +330,7 @@ function App() {
           />
         }
       </AnimatePresence>
-        {(raceLevel != -1) && <div className={`windowOnTop ${raceTime == -1 ? "racePrepWindow" : raceResults ? "results" : "hidden"}`} onClick={exitRaceResults}>
+        {(raceLevel != -1) && <div className={`windowOnTop ${raceTime != -1 && (raceResults ? "return" : "hidden")}`} onClick={exitRaceResults}>
           <RaceBox projects={raceProjects} startTime={raceTime} setStartTime={setRaceTime} raceResults={raceResults} exitRaceResults={exitRaceResults} raceLevel={raceLevel} raceDate={raceDate} />
         </div>}
       <AnimatePresence>

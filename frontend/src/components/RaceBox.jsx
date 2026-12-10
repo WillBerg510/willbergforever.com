@@ -34,7 +34,7 @@ const RaceBox = (props) => {
             <p className="finalTime">FINAL TIME:</p>
             <p className="time">{Math.floor(raceResults / 60)}:{String(raceResults % 60).padStart(2, "0")}</p>
           </div>
-          <p className="raceID">{Object.keys(raceLevels).find(level => raceLevels[level] == raceLevel).toUpperCase()} RACE - {new Date(raceDate).toLocaleDateString()}</p>
+          <p className="raceID">{Object.keys(raceLevels).find(level => raceLevels[level] == raceLevel).toUpperCase()} RACE - {new Date(raceDate).toLocaleDateString(undefined, {timeZone: "GMT"})}</p>
           <div className="return" onClick={exitRaceResults}>RETURN</div>
         </div>
         <p className="raceBoxInstructions">Locate all of these projects:</p>

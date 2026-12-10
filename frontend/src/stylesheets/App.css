@@ -53,17 +53,23 @@ textarea {
   display: flex;
   align-items: center;
   justify-content: center;
+  will-change: background-color;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 
 .windowOnTop.hidden {
   pointer-events: none;
   background-color: rgba(0, 0, 0, 0);
-  transition: background-color 0.35s ease-in-out;
+  transition: background-color 0.45s ease-in-out;
 }
 
-.windowOnTop.results {
-  transition: background-color 0.35s ease-in-out;
+.windowOnTop.hiddenImmediate {
+  pointer-events: none;
+  background-color: rgba(0, 0, 0, 0);
+}
+
+.windowOnTop.return {
+  transition: background-color 0.45s ease-in-out;
 }
 
 .imageLoader {

@@ -1,12 +1,20 @@
 .playerWindow {
-  position: relative;
+  position: fixed;
+  left: 50%;
+  translate: -50% 0;
   width: auto;
+  pointer-events: auto;
   border-radius: min(2.3vw, 3.3vh);
   justify-content: center;
   animation: zoomIn 0.3s ease-out;
   background-color: var(--project-color);
   box-shadow: 0.25em 0.25em 1em 0 rgba(0, 0, 0, 0.7);
   will-change: transform;
+  interpolate-size: allow-keywords;
+}
+
+.playerContentOpenComplete {
+  animation: none;
 }
 
 .playerLoader {
@@ -41,6 +49,17 @@
   font-size: 0.7em;
   margin-top: -0.2em;
   padding: 0.3em;
+  overflow: hidden;
+  width: 4em;
+  interpolate-size: allow-keywords;
+}
+
+.playerHeaderLeft {
+  text-align: left;
+}
+
+.playerHeaderRight {
+  text-align: right;
 }
 
 .playerTitle {
@@ -50,25 +69,54 @@
   font-weight: 650;
   text-align: center;
   padding: 0 1.2em;
+  flex: none;
+  white-space: nowrap;
+  min-width: 7em;
+}
+
+.playerTitleTwo {
+  opacity: 0;
+  pointer-events: none;
+  position: absolute;
+}
+
+.playerTitleScroller {
+  width: 100%;
+  min-width: 0;
+  overflow-x: hidden;
+  display: flex;
+  justify-content: center;
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.playerTitleTrack {
+  display: flex;
+  position: relative;
+  width: max-content;
 }
 
 .playerContent {
   height: 19em;
   width: 0;
+  max-width: 100%;
   padding: 0.6em 0;
   margin: 0.4em 0 0.2em 0;
   display: flex;
   align-items: center;
   justify-content: center;
+  interpolate-size: allow-keywords;
   background-color: hsl(from var(--project-color) h calc(s - 25) calc(l - 25));
   box-shadow: inset 0 0 0.25em 0.1em rgba(0, 0, 0, 0.4);
   overflow: hidden;
   z-index: 2;
-  will-change: width, padding;
 }
 
 .playerContentReady {
   animation: playerContentOpen 0.5s cubic-bezier(.43,0,.29,1) 0.2s forwards;
+}
+
+.playerContentOpenComplete .playerContentReady {
+  animation: playerContentOpen 0s linear forwards;
 }
 
 @keyframes playerContentOpen {
@@ -93,7 +141,6 @@
 .playerImage {
   height: 100%;
   object-fit: contain;
-  will-change: width;
   grid-column: 1;
   grid-row: 1;
   box-shadow: 0 0 0.25em 0.1em rgba(0, 0, 0, 0.3);
@@ -118,14 +165,18 @@ video {
   margin-top: 0.4em;
   z-index: 1;
   min-height: 2em;
+  pointer-events: none;
+  interpolate-size: allow-keywords;
 }
 
 @keyframes playerControlsOpen {
   0% {
     opacity: 0;
+    pointer-events: none;
   }
   100% {
     opacity: 1;
+    pointer-events: auto;
   }
 }
 
@@ -133,11 +184,17 @@ video {
   animation: playerControlsOpen 0.5s cubic-bezier(.43,0,.29,1) 0.5s forwards;
 }
 
+.playerContentOpenComplete .playerControlsReady {
+  pointer-events: auto;
+  animation: playerControlsOpen 0s linear forwards;
+}
+
 .playerControlsTop {
   display: flex;
   position: relative;
   align-items: center;
   justify-content: center;
+  z-index: 5;
 }
 
 .playerControlsBottom {
@@ -145,8 +202,9 @@ video {
   position: relative;
   align-items: center;
   justify-content: center;
-  padding: 0.6em 0;
+  padding: 0.6em 0.4em;
   width: 10em;
+  z-index: 5;
 }
 
 .playerControl {
@@ -250,17 +308,18 @@ video {
   position: absolute;
   font-size: 0.8em;
   user-select: none;
+  z-index: 4;
 }
 
 .playerSliderLeft {
-  left: -4em;
-  width: 3em;
+  left: -2.9em;
+  width: 2.5em;
   text-align: right;
 }
 
 .playerSliderRight {
-  right: -4em;
-  width: 3em;
+  right: -2.9em;
+  width: 2.5em;
   text-align: left;
 }
 
@@ -349,20 +408,28 @@ video {
 
 .playerSideButton {
   display: flex;
-  position: absolute;
   overflow: hidden;
   cursor: pointer;
 }
 
 .playerFullscreenButton {
+  position: absolute;
   right: 0.8em;
 }
 
+.playerLeftButtons {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  left: 1em;
+}
+
 .playerSwitchButton {
-  left: 1.23em;
-  height: 1.6em;
-  margin-top: 0.25em;
-  font-size: 0.65em;
+  margin-top: 0.3em;
+  margin-bottom: 0.15em;
+  height: 1.733em;
+  font-size: 0.6em;
+  width: fit-content;
   background-color: hsl(from var(--project-color) h s calc(l - 10));
   padding: 0 1em;
   display: flex;
@@ -376,6 +443,40 @@ video {
 
 .playerSwitchButton:hover {
   background-color: hsl(from var(--project-color) h s calc(l - 45));
+  color: white;
+}
+
+.toggleMiniplayerButton {
+  margin-top: 0.3em;
+  height: 1.733em;
+  font-size: 0.59em;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.checkbox {
+  pointer-events: none;
+  margin-right: 0;
+  height: 1.25em;
+  aspect-ratio: 1;
+  background-color: hsl(from var(--project-color) h s calc(l - 10));
+  box-shadow: inset 0 0 0.125em 0.125em rgba(0, 0, 0, 0.25);
+  border-radius: 0.2em;
+  transition: background-color 0.1s ease-out,
+  color 0.075s ease-in-out;
+  line-height: 1.25em;
+  text-align: center;
+  color: rgba(255, 255, 255, 0);
+  user-select: none;
+}
+
+.checkbox.enabled, .toggleMiniplayerButton:hover .checkbox {
+  background-color: hsl(from var(--project-color) h s calc(l - 45));
+}
+
+.checkbox.enabled {
   color: white;
 }
 
@@ -460,4 +561,359 @@ video {
   text-align: right;
   margin: 0 0.5em -0.2em 0.5em;
   user-select: none;
+}
+
+.projectMiniplayer {
+  right: auto;
+  translate: calc(50vw - 100% - 1.5em) 0;
+  width: 12.3em;
+  border-radius: 0.75em;
+  box-shadow: 0.15em 0.15em 0.75em rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+  animation: none;
+  will-change: translate;
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  border-radius 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  box-shadow 0.25s cubic-bezier(0.6, 0, 0.1, 1),
+  height 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  translate 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.miniplayerActionButton {
+  position: absolute;
+  top: -3em;
+  width: 2.5em;
+  aspect-ratio: 1;
+  padding: 0.55em;
+  opacity: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--project-color);
+  box-shadow: 0.1em 0.1em 0.35em rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  pointer-events: none;
+  z-index: 10;
+  transition: background-color 0.15s ease-out;
+}
+
+.miniplayerActionButton:hover {
+  background-color: hsl(from var(--project-color) h calc(s - 20) calc(l - 50));
+}
+
+.miniplayerActionButton img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.miniplayerActionButton .playerControlIcon {
+  filter: drop-shadow(0 2em 0 var(--icon-shadow-color));
+  transform: translateY(-2em);
+  transition: --icon-shadow-color 0.15s ease-out;
+}
+
+.miniplayerReopenButton {
+  right: 3em;
+}
+
+.miniplayerCloseButton {
+  right: 0;
+}
+
+.miniplayerActionButton:hover .playerControlIcon {
+  --icon-shadow-color: white;
+}
+
+.projectMiniplayer .miniplayerActionButton {
+  pointer-events: auto;
+  opacity: 1;
+  transition: opacity 0.5s cubic-bezier(0.6, 0, 0.1, 1) 0.25s;
+}
+
+.projectMiniplayer .projectPlayer {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 0.6em 0 0;
+  overflow: clip;
+  transition: padding 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayer .playerHeader {
+  width: 100%;
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayer .playerControlsBottom .playerSliderText {
+  opacity: 0;
+  transition: opacity 0.55s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayer .playerHeaderButton,
+.projectMiniplayer .playerSideButton,
+.projectMiniplayer .playerLeftButtons {
+  animation: miniplayerOpacity 0.65s cubic-bezier(0.6, 0, 0.1, 1) forwards;
+}
+
+.projectMiniplayer .playerHeaderButton {
+  width: 0;
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+@keyframes miniplayerOpacity {
+  to {
+    opacity: 0;
+    padding: 0;
+  }
+}
+
+@keyframes miniplayerOpacityRestore {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes miniplayerPaddingRestore {
+  from {
+    padding: 0;
+  }
+}
+
+.projectMiniplayer .playerTitleScroller {
+  width: 12.3rem;
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerTitleScroller {
+  transition: width 0.25s cubic-bezier(0.6, 0, 0.1, 1) 0.25s;
+}
+
+.projectMiniplayer .playerTitleTrack {
+  font-size: 0.8em;
+  transition: font-size 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.playerTitleTrackScrolling {
+  will-change: transform;
+  animation: miniplayerTitleScroll 14s linear infinite 0.75s,
+  miniplayerTitleTrack 0s 0.75s;
+}
+
+@keyframes miniplayerTitleTrack {
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+.projectMiniplayer .playerTitleTwo {
+  opacity: 1;
+  transition: opacity 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+  animation: miniplayerTitlePosition 0s 0.75s forwards;
+}
+
+@keyframes miniplayerTitlePosition {
+  to {
+    position: static;
+  }
+}
+
+@keyframes miniplayerTitlePositionRestore {
+  from {
+    position: static;
+  }
+  to {
+    position: absolute;
+  }
+}
+
+@keyframes miniplayerTitleScroll {
+  from {
+    transform: translateX(25%);
+  }
+  to {
+    transform: translateX(-25%);
+  }
+}
+
+.projectMiniplayer .playerContent {
+  animation: playerContentMinimize 0.75s cubic-bezier(0.6, 0, 0.1, 1) forwards,
+  playerContentFade 0.6s cubic-bezier(0.6, 0, 0.1, 1) forwards;
+  width: auto;
+  height: 0;
+  transition: height 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+@keyframes playerContentMinimize {
+  from {
+    padding: 0.6em;
+    margin: 0.4em 0 0.2em 0;
+  }
+  to {
+    padding: 0 1em;
+    margin: -0.1em 0 0 0;
+  }
+}
+
+@keyframes playerContentFade {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes playerContentMinimizeRestore {
+  from {
+    padding: 0 1em;
+    margin: -0.1em 0 0 0;
+  }
+  to {
+    padding: 0.6em;
+    margin: 0.4em 0 0.2em 0;
+  }
+}
+
+@keyframes playerContentFadeRestore {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.projectMiniplayer .playerControls {
+  font-size: 0.7em;
+  margin-bottom: 0.2em;
+  width: 12.3rem;
+  opacity: 1;
+  animation: none;
+  transition: font-size 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  width 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  margin 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayer .playerControlsTop {
+  pointer-events: auto;
+}
+
+.projectMiniplayer .playerControlsBottom {
+  pointer-events: auto;
+  width: 10.701rem;
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) {
+  pointer-events: auto;
+  will-change: translate;
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  border-radius 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  box-shadow 0.25s cubic-bezier(0.6, 0, 0.1, 1),
+  height 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  translate 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+@keyframes playerOverflowReturn {
+  from {
+    overflow-x: clip;
+  }
+  to {
+    overflow-x: visible;
+  }
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .miniplayerActionButton {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .projectPlayer {
+  width: auto;
+  min-width: 0;
+  max-width: 100%;
+  animation: playerOverflowReturn 0.75s steps(1, end) both;
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  padding 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerHeader {
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerControlsBottom .playerSliderText {
+  opacity: 1;
+  transition: opacity 0.75s cubic-bezier(0.6, 0, 0.1, 1) 0.35s;
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerHeaderButton,
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerLeftButtons,
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerSideButton {
+  animation: miniplayerOpacityRestore 0.75s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both,
+  miniplayerPaddingRestore 0.75s cubic-bezier(0.6, 0, 0.1, 1) forwards;
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerHeaderButton {
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerTitleTrack {
+  transition: font-size 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerTitleTrack:not(.playerTitleTrackScrolling) {
+  transition: font-size 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  transform 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+@keyframes playerTitleTrackFadeOut {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes playerTitleTrackFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerTitleOne {
+  animation: playerTitleTrackFadeOut 0.3s ease-in forwards,
+    playerTitleTrackFadeIn 0.7s ease-out forwards 0.4s;
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerTitleTwo {
+  opacity: 1;
+  animation: playerTitleTrackFadeOut 0.3s ease-in forwards,
+    playerTitleTrackFadeIn 0.7s ease-out forwards 0.4s,
+    miniplayerTitlePositionRestore 0s both 0.3s;
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerContent {
+  width: auto;
+  max-width: none;
+  height: 19em;
+  animation: playerContentMinimizeRestore 0.75s cubic-bezier(0.6, 0, 0.1, 1) forwards,
+  playerContentFadeRestore 0.6s cubic-bezier(0.6, 0, 0.1, 1) forwards;
+  transition: height 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  max-width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerControls {
+  width: min(26.45vw, 37.95vh);
+  opacity: 1;
+  animation: none;
+  transition: font-size 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  width 0.75s cubic-bezier(0.6, 0, 0.1, 1),
+  margin 0.75s cubic-bezier(0.6, 0, 0.1, 1);
+}
+
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerControlsBottom {
+  width: min(23vw, 33vh);
+  transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
 }
