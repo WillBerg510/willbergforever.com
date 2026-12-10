@@ -34,6 +34,11 @@ const factoryEvent = new mongoose.Schema({
     of: Array,
     required: true,
   },
+  claimed: {
+    type: Array,
+    of: String,
+    required: true,
+  },
   codes: {
     type: Map,
     of: String,

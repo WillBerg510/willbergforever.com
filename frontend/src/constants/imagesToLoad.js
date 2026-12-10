@@ -37,6 +37,15 @@ const bobAnimationFrames = Object.values(import.meta.glob(
   }
 ));
 
+const factoryAnimationFrames = Object.values(import.meta.glob(
+  '../assets/Factory Animation/Factory*.png',
+  {
+    eager: true,
+    import: 'default',
+    query: '?url'
+  }
+));
+
 const imagesToLoad = [
   SmileIsle,
   MainBlur,
@@ -66,6 +75,7 @@ const imagesToLoad = [
   ExitFullscreenIcon,
   BackIcon,
   ...bobAnimationFrames,
+  ...factoryAnimationFrames,
   BobTable,
   Right,
   Wrong,

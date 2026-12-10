@@ -138,7 +138,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
   }, [miniplayer]);
 
   useEffect(() => {
-    if (project && setMiniplayerEligible) setMiniplayerEligible((project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio")));
+    if (project && setMiniplayerEligible) setMiniplayerEligible(!factoryMode && (project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio")));
   }, [project, contentType]);
 
   const processMedia = (media) => {
@@ -454,7 +454,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
             {project.contentType == "musicVideo" && <div className="playerSideButton playerSwitchButton" onClick={switchContentType}>
             <p>{contentType == "audio" ? "SWITCH TO VIDEO" : "SWITCH TO AUDIO"}</p>
             </div>}
-            {(project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio")) && <div className="playerSideButton toggleMiniplayerButton" onClick={toggleMiniplayer}>
+            {(!factoryMode && (project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio"))) && <div className="playerSideButton toggleMiniplayerButton" onClick={toggleMiniplayer}>
               <div className={`checkbox ${miniplayerEnabled && "enabled"}`}>✔</div>
               <p>CONTINUE WHEN CLOSED</p>
             </div>}

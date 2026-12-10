@@ -183,6 +183,7 @@ const Project = (props) => {
       if (previousProject) {
         client.setQueryData(queryKey, {...previousProject, factoryPart: null});
       }
+      client.invalidateQueries({queryKey: ["factoryEvent"]});
       return {previousProject};
     },
     onError: (_error, _variables, context) => {

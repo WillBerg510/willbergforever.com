@@ -234,6 +234,7 @@ function App() {
   const openFactoryPlayer = (projectId) => {
     setOpenMiscWindow(null);
     setFactoryMode(true);
+    setMiniplayer(false);
     setOpenPlayer(projectId);
   }
 

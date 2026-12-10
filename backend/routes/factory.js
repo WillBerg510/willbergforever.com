@@ -17,7 +17,7 @@ router.get("/", async (req, res) => {
     const user_token = req.cookies?.user_auth_token;
     const requireUserToken = req.query?.requireUserToken == "true";
     if (!user_token && requireUserToken) return res.status(500).json({error: "Missing cookie"});
-    const factoryEvent = await FactoryEvent.findOne().sort({date: -1}).select(["name", "active", "progresses", "parts", "locations"]).lean();
+    const factoryEvent = await FactoryEvent.findOne().sort({date: -1}).select(["name", "active", "progresses", "claimed", "parts", "locations"]).lean();
     if (!factoryEvent || !factoryEvent.active) {
       return res.status(200).json({factoryEvent: null});
     }
@@ -31,6 +31,8 @@ router.get("/", async (req, res) => {
         if (!users.includes(decoded.user)) complete = false;
       });
       delete factoryEvent.progresses;
+      if (factoryEvent.claimed.includes(decoded.user)) factoryEvent.claimed = true;
+      else factoryEvent.claimed = false;
     }
     delete factoryEvent.active;
     if (!complete) delete factoryEvent._id;
@@ -138,6 +140,31 @@ router.patch("/submit", async (req, res) => {
     } catch (err) {
       res.status(500).json({error: err.message});
     }
+  }
+});
+
+// Claim the reward from the most recent factory event
+router.patch("/claim", async (req, res) => {
+  const user_token = req.cookies?.user_auth_token;
+  if (!user_token) return res.status(500).json({error: "Missing cookie"});
+  try {
+    const factoryEvent = await FactoryEvent.findOne().sort({date: -1}).select(["progresses"]).lean();
+    let complete = true;
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    factoryEvent.progresses.forEach((users, index) => {
+      if (!users.includes(decoded.user)) complete = false;
+    });
+    if (complete) {
+      await FactoryEvent.findByIdAndUpdate(
+        factoryEvent._id,
+        {$addToSet: {claimed: decoded.user}}
+      );
+      res.status(200).json("Factory event reward claimed");
+    } else {
+      res.status(500).json({error: "Factory event has not been completed"});
+    }
+  } catch (err) {
+    res.status(500).json({error: err.message});
   }
 });
 

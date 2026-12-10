@@ -17,6 +17,10 @@ const factoryAPI = {
     });
   },
 
+  claimFactoryReward: async () => {
+    return await API.patch("/factory/claim");
+  },
+
   getFactoryEventForEdit: async () => {
     return await API.get("/factory/edit");
   },

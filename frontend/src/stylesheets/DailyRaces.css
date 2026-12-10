@@ -166,7 +166,7 @@
 
 .racesAnimation {
   width: 116%;
-  filter: saturate(108%);
+  filter: saturate(108%) drop-shadow(0.15em 0.15em 0.15em rgba(0, 0, 0, 0.45));
   transform: translateY(-3.25em);
 }
 
@@ -174,4 +174,5 @@
   width: 116%;
   position: absolute;
   transform: translate(-0.1em, 5.5em);
+  filter: saturate(108%) drop-shadow(0.15em 0.15em 0.15em rgba(0, 0, 0, 0.45));
 }
