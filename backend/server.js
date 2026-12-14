@@ -9,6 +9,7 @@ const userRouter = require("./routes/user.js");
 const projectsRouter = require("./routes/projects.js");
 const racesRouter = require("./routes/races.js");
 const factoryRouter = require("./routes/factory.js");
+const collectiblesRouter = require("./routes/collectibles.js");
 
 require("dotenv").config();
 
@@ -56,6 +57,7 @@ app.use('/user', userRouter);
 app.use('/projects', projectsRouter);
 app.use('/races', racesRouter);
 app.use('/factory', factoryRouter);
+app.use('/collectibles', collectiblesRouter);
 
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);

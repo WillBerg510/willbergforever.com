@@ -1,0 +1,195 @@
+const express = require('express');
+const router = express.Router();
+const Collectible = require("../models/Collectible.js");
+const User = require("../models/User.js");
+const auth = require("../utils/auth.js");
+const jwt = require('jsonwebtoken');
+const { uploadToS3, deleteFromS3 } = require("../utils/s3Client.js");
+const formidable = require('express-formidable');
+
+// Post a new collectible using FormData which will upload an image to the AWS S3 bucket
+router.post("/", auth, formidable({
+  maxFileSize: 20 * 1024 * 1024 * 1024,
+}), async (req, res) => {
+  const { name, rarity, index, sourceProject, birthDate, expression } = req.fields;
+  try {
+    const newCollectible = new Collectible({
+      name,
+      rarity,
+      index,
+      sourceProject,
+      birthDate: birthDate || null,
+      expression,
+      artwork: null,
+    });
+    await newCollectible.validate();
+
+    if (req.files?.artwork) {
+      const fileName = await uploadToS3(req.files.artwork, "artwork");
+      newCollectible.artwork = `https://s3.us-east-1.amazonaws.com/${process.env.S3_BUCKET}/${fileName}`;
+    }
+    await newCollectible.save();
+    res.status(201).json({collectible: newCollectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Update collectible
+router.patch("/one/:id", auth, formidable({
+  maxFileSize: 20 * 1024 * 1024 * 1024,
+}), async (req, res) => {
+  try {
+    const collectible = await Collectible.findById(req.params.id);
+    if (!collectible) {
+      return res.status(404).json({error: "Requested collectible does not exist"});
+    }
+
+    ["name", "rarity", "index", "sourceProject", "birthDate", "expression"].forEach(field => {
+      if (req.fields[field] !== undefined) {
+        collectible[field] = field === "birthDate" && req.fields[field] === "" ? null : req.fields[field];
+      }
+    });
+    await collectible.validate();
+
+    if (req.files?.artwork) {
+      const fileName = await uploadToS3(req.files.artwork, "artwork");
+      const fileURL = `https://s3.us-east-1.amazonaws.com/${process.env.S3_BUCKET}/${fileName}`;
+      const oldArtworkKey = collectible.artwork?.split(`${process.env.S3_BUCKET}/`)[1];
+      if (oldArtworkKey) await deleteFromS3(oldArtworkKey);
+      collectible.artwork = fileURL;
+    } else if (req.fields.removeArtwork === "true") {
+      const artworkKey = collectible.artwork?.split(`${process.env.S3_BUCKET}/`)[1];
+      if (artworkKey) await deleteFromS3(artworkKey);
+      collectible.artwork = null;
+    }
+
+    const updatedCollectible = await collectible.save();
+    res.status(200).json({updatedCollectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Delete a collectible from its ID
+router.delete("/one/:id", auth, async (req, res) => {
+  try {
+    const collectible = await Collectible.findByIdAndDelete(req.params.id);
+    if (!collectible) {
+      return res.status(404).json({error: "Collectible with that ID does not exist"});
+    }
+
+    const artworkKey = collectible.artwork?.split(`${process.env.S3_BUCKET}/`)[1];
+    if (artworkKey) await deleteFromS3(artworkKey);
+
+    res.status(204).json({message: "Collectible deleted"});
+  } catch (err) {
+    res.status(500).json({error: "Error deleting collectible"});
+  }
+});
+
+// Get all collectibles
+router.get("/", auth, async (req, res) => {
+  try {
+    const collectibles = await Collectible.find();
+    res.status(200).json({collectibles});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Get collectible by ID
+router.get("/one/:id", auth, async (req, res) => {
+  try {
+    const collectible = await Collectible.findById(req.params.id);
+    if (!collectible) {
+      return res.status(404).json({error: "Requested collectible does not exist"});
+    }
+    res.status(200).json({collectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Get collectibles owned by the user
+router.get("/owned", async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const user = await User.findOne({userId: decoded.user});
+    const collectibles = (await Collectible.find()
+      .select(["_id", "name", "rarity", "index", "sourceProject", "birthDate", "expression", "artwork"])
+      .lean()
+    ).map(collectible => ({
+      ...collectible,
+      count: user?.collectibles?.get(String(collectible._id)),
+    }));
+    collectibles.forEach(collectible => {
+      if (collectible.count === undefined) {
+        delete collectible.name;
+        delete collectible.sourceProject;
+        delete collectible.birthDate;
+        delete collectible.expression;
+        delete collectible.artwork;
+        delete collectible.count;
+      }
+    });
+    res.status(200).json({collectibles: collectibles});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Draw a random collectible card
+router.patch("/draw", async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const rarityNumber = Math.floor(Math.random() * 100);
+    const rarity = rarityNumber < 1 ? 3 : rarityNumber < 10 ? 2 : 1;
+    const [collectible] = await Collectible.aggregate([
+      { $match: {rarity} },
+      { $sample: {size: 1}},
+    ]);
+    await User.findOneAndUpdate(
+      {userId: decoded.user},
+      {$inc: {[`collectibles.${collectible._id}`]: 1}},
+      {upsert: true},
+    );
+    res.status(200).json({collectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Trade in four of the same card for a draw of the next rarity
+router.patch("/trade", async (req, res) => {
+  try {
+    const { collectibleId } = req.body;
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const tradeCollectible = await Collectible.findById(collectibleId);
+    if (!tradeCollectible) return res.status(500).json({error: "Card does not exist"});
+    if (tradeCollectible.rarity == 3) return res.status(500).json({error: "Cannot trade in an epic card"});
+    const rarity = tradeCollectible.rarity + 1;
+    const [collectible] = await Collectible.aggregate([
+      { $match: {rarity} },
+      { $sample: {size: 1}},
+    ]);
+    const user = await User.findOne({userId: decoded.user});
+    if (!user) return res.status(500).json({error: "User does not exist"});
+    const tradeCount = user.collectibles.get(collectibleId);
+    if (!tradeCount || tradeCount < 4) return res.status(500).json({error: "User does not have at least 4 of this card"});
+    user.collectibles.set(collectibleId, tradeCount - 4);
+    user.collectibles.set(collectible._id, (user.collectibles.get(collectible._id) ?? 0) + 1);
+    await user.save();
+    res.status(200).json({collectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+module.exports = router;

@@ -2,6 +2,7 @@ const express = require('express');
 const router = express.Router();
 const jwt = require('jsonwebtoken');
 const cookieOptions = require('../utils/cookieOptions');
+const User = require("../models/User.js");
 
 // Verify whether a user's access token is valid
 router.get("/verify", async (req, res) => {
@@ -22,6 +23,7 @@ router.get("/verify", async (req, res) => {
 router.get("/", async (req, res) => {
   try {
     const userId = crypto.randomUUID();
+    await User.create({userId});
     const accessToken = jwt.sign({user: userId}, process.env.USER_ACCESS_TOKEN_SECRET, {expiresIn: "15m"});
     res.cookie('user_auth_token', accessToken, cookieOptions({minutes: 15}));
     const refreshToken = jwt.sign({user: userId}, process.env.USER_REFRESH_TOKEN_SECRET, {expiresIn: "365d"});

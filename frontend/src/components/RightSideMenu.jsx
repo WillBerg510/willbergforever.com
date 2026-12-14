@@ -27,14 +27,20 @@ const RightSideMenu = (props) => {
     setMenu("About");
   }
 
+  const openCollectibles = () => {
+    setListMode(false);
+    setMenu("Collectibles");
+  }
+
   return (
     <div className={`rightSideMenu listMode-${listMode} firstOpen-${firstOpen}`}>
-      <button className="aboutButton" onClick={openAbout}>ABOUT ME</button>
+      <button className="rightSideButton" onClick={openAbout}>ABOUT ME</button>
       <div className="externals">
         {externals.map(external =>
           <img className="rightSideLink" src={external.icon} onClick={() => onButtonClick(external.link)} />
         )}
       </div>
+      <button className="rightSideButton" onClick={openCollectibles}>COLLECTIBLES</button>
     </div>
   );
 };

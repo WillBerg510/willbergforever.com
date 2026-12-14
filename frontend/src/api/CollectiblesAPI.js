@@ -1,0 +1,44 @@
+import API from "./BaseAPI.js";
+
+const collectiblesAPI = {
+  getCollectibleInfo: async (collectibleId) => {
+    return await API.get(`/collectibles/one/${collectibleId}`);
+  },
+
+  postCollectible: async (collectibleInput) => {
+    return await collectiblesAPI.saveCollectible("/collectibles", collectibleInput);
+  },
+
+  editCollectible: async (collectibleId, collectibleInput) => {
+    return await collectiblesAPI.saveCollectible(`/collectibles/one/${collectibleId}`, collectibleInput, "patch");
+  },
+
+  deleteCollectible: async (collectibleId) => {
+    return await API.delete(`/collectibles/one/${collectibleId}`);
+  },
+
+  getOwnedCollectibles: async () => {
+    return await API.get(`/collectibles/owned`);
+  },
+
+  saveCollectible: async (url, collectibleInput, method = "post") => {
+    const form = new FormData();
+    Object.entries(collectibleInput).forEach(([key, value]) => {
+      if (key === "artwork") {
+        if (value instanceof File) form.append(key, value);
+      } else {
+        form.append(key, value ?? "");
+      }
+    });
+    return await API.request({
+      method,
+      url,
+      data: form,
+      headers: {
+        "Content-Type": "multipart/form-data",
+      },
+    });
+  },
+};
+
+export default collectiblesAPI;

@@ -22,6 +22,7 @@ import RightSideMenu from '../components/RightSideMenu.jsx';
 import About from '../components/About.jsx';
 import imagesToLoad from '../constants/imagesToLoad.js';
 import WillBergLogo from '../assets/WillBergLogo.png';
+import Collectibles from '../components/Collectibles.jsx';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -280,7 +281,7 @@ function App() {
         </div>
       }
       <AnimatePresence>
-        {(menu != "Map" && menu != "More Groups" && menu != "About") &&
+        {(menu != "Map" && menu != "More Groups" && menu != "About" && menu != "Collectibles") &&
           <GroupList group={menu} groupProjects={groupProjects} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} setMiniplayer={setMiniplayer} getGroupProjects={getGroupProjects} setMenu={setMenu} setPlayerIndex={setPlayerIndex} />
         }
       </AnimatePresence>
@@ -292,6 +293,11 @@ function App() {
       <AnimatePresence>
         {(menu == "About") &&
           <About />
+        }
+      </AnimatePresence>
+      <AnimatePresence>
+        {(menu == "Collectibles") &&
+          <Collectibles userRefresh={userRefresh} />
         }
       </AnimatePresence>
       {openPlayer && <div

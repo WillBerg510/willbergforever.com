@@ -98,7 +98,7 @@
 .playerContent {
   height: 19em;
   width: 0;
-  max-width: 100%;
+  max-width: calc(100% - 1.2em);
   padding: 0.6em 0;
   margin: 0.4em 0 0.2em 0;
   display: flex;
@@ -632,7 +632,7 @@ video {
 .projectMiniplayer .miniplayerActionButton {
   pointer-events: auto;
   opacity: 1;
-  transition: opacity 0.5s cubic-bezier(0.6, 0, 0.1, 1) 0.25s;
+  transition: opacity 0s cubic-bezier(0.6, 0, 0.1, 1) 0.3s;
 }
 
 .projectMiniplayer .projectPlayer {
@@ -650,13 +650,13 @@ video {
 
 .projectMiniplayer .playerControlsBottom .playerSliderText {
   opacity: 0;
-  transition: opacity 0.55s cubic-bezier(0.6, 0, 0.1, 1);
+  transition: opacity 0s cubic-bezier(0.6, 0, 0.1, 1) 0.25s;
 }
 
 .projectMiniplayer .playerHeaderButton,
 .projectMiniplayer .playerSideButton,
 .projectMiniplayer .playerLeftButtons {
-  animation: miniplayerOpacity 0.65s cubic-bezier(0.6, 0, 0.1, 1) forwards;
+  animation: miniplayerOpacity 0s cubic-bezier(0.6, 0, 0.1, 1) forwards 0.35s;
 }
 
 .projectMiniplayer .playerHeaderButton {
@@ -826,7 +826,7 @@ video {
 .projectMiniplayerReturn:not(.projectMiniplayer) .miniplayerActionButton {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.5s cubic-bezier(0.6, 0, 0.1, 1);
+  transition: opacity 0s cubic-bezier(0.6, 0, 0.1, 1) 0.25s;
 }
 
 .projectMiniplayerReturn:not(.projectMiniplayer) .projectPlayer {
@@ -842,15 +842,15 @@ video {
   transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
 }
 
-.projectMiniplayerReturn:not(.projectMiniplayer) .playerControlsBottom .playerSliderText {
+.projectMiniplayerReturn:not(.projectMiniplayer) .playerSliderText {
   opacity: 1;
-  transition: opacity 0.75s cubic-bezier(0.6, 0, 0.1, 1) 0.35s;
+  transition: opacity 0s cubic-bezier(0.6, 0, 0.1, 1) 0.35s;
 }
 
 .projectMiniplayerReturn:not(.projectMiniplayer) .playerHeaderButton,
 .projectMiniplayerReturn:not(.projectMiniplayer) .playerLeftButtons,
 .projectMiniplayerReturn:not(.projectMiniplayer) .playerSideButton {
-  animation: miniplayerOpacityRestore 0.75s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both,
+  animation: miniplayerOpacityRestore 0s cubic-bezier(0.6, 0, 0.1, 1) 0.35s both,
   miniplayerPaddingRestore 0.75s cubic-bezier(0.6, 0, 0.1, 1) forwards;
 }
 
@@ -896,7 +896,6 @@ video {
 
 .projectMiniplayerReturn:not(.projectMiniplayer) .playerContent {
   width: auto;
-  max-width: none;
   height: 19em;
   animation: playerContentMinimizeRestore 0.75s cubic-bezier(0.6, 0, 0.1, 1) forwards,
   playerContentFadeRestore 0.6s cubic-bezier(0.6, 0, 0.1, 1) forwards;

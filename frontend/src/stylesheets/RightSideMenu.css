@@ -3,7 +3,7 @@
   top: 0;
   right: 0;
   margin: 1.6em 0.6em;
-  z-index: 4;
+  z-index: 1;
 }
 
 .rightSideMenu {
@@ -20,12 +20,12 @@
   animation-delay: 0s;
 }
 
-.aboutButton {
+.rightSideButton {
   width: 100%;
   border: none;
   font: inherit;
   font-family: wbf3;
-  margin: 0.5em 0.5em 1em 0.5em;
+  margin: 0.5em;
   border-radius: 999px;
   height: 2em;
   font-weight: 500;
@@ -37,7 +37,7 @@
   color 0.15s ease-in-out;
 }
 
-.aboutButton:hover {
+.rightSideButton:hover {
   background-color: black;
   color: white;
   transform: scale(110%);
@@ -46,6 +46,7 @@
 .externals {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
+  margin: 0.5em 0;
 }
 
 .rightSideLink {
