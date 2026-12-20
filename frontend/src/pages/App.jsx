@@ -23,12 +23,14 @@ import About from '../components/About.jsx';
 import imagesToLoad from '../constants/imagesToLoad.js';
 import WillBergLogo from '../assets/WillBergLogo.png';
 import Collectibles from '../components/Collectibles.jsx';
+import CollectibleInfo from '../components/CollectibleInfo.jsx';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [allUpdatesOpen, setAllUpdatesOpen] = useState(false);
   const [openProject, setOpenProject] = useState(null);
   const [openPlayer, setOpenPlayer] = useState(null);
+  const [selectedCollectible, setSelectedCollectible] = useState(null);
   const [factoryMode, setFactoryMode] = useState(false);
   const [openMiscWindow, setOpenMiscWindow] = useState(null);
   const [initialLoad, setInitialLoad] = useState(imagesToLoad.length);
@@ -297,7 +299,7 @@ function App() {
       </AnimatePresence>
       <AnimatePresence>
         {(menu == "Collectibles") &&
-          <Collectibles userRefresh={userRefresh} />
+          <Collectibles userRefresh={userRefresh} setSelectedCollectible={setSelectedCollectible} />
         }
       </AnimatePresence>
       {openPlayer && <div
@@ -336,9 +338,16 @@ function App() {
           />
         }
       </AnimatePresence>
-        {(raceLevel != -1) && <div className={`windowOnTop ${raceTime != -1 && (raceResults ? "return" : "hidden")}`} onClick={exitRaceResults}>
-          <RaceBox projects={raceProjects} startTime={raceTime} setStartTime={setRaceTime} raceResults={raceResults} exitRaceResults={exitRaceResults} raceLevel={raceLevel} raceDate={raceDate} />
-        </div>}
+      {(raceLevel != -1) && <div className={`windowOnTop ${raceTime != -1 && (raceResults ? "return" : "hidden")}`} onClick={exitRaceResults}>
+        <RaceBox projects={raceProjects} startTime={raceTime} setStartTime={setRaceTime} raceResults={raceResults} exitRaceResults={exitRaceResults} raceLevel={raceLevel} raceDate={raceDate} />
+      </div>}
+      {selectedCollectible && <div className="windowOnTop" onClick={() => setSelectedCollectible(null)}>
+        <CollectibleInfo
+          collectible={selectedCollectible.collectible}
+          totalInRarity={selectedCollectible.totalInRarity}
+          onClose={() => setSelectedCollectible(null)}
+        />
+      </div>}
       <AnimatePresence>
         {!listMode && <motion.div
           className="returnButton"

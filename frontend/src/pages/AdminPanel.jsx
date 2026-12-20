@@ -9,7 +9,7 @@ import collectiblesAPI from "../api/CollectiblesAPI.js";
 import projectGroups from "../constants/projectGroups.js";
 import factoryParts from "../constants/factoryParts.js";
 import regions from "../constants/regions.js";
-import collectibleExpressions from "../constants/collectibleExpressions.js";
+import { collectibleExpressions } from "../constants/collectibles.js";
 import "../stylesheets/AdminPanel.css";
 
 const defaultProjectInput = {
@@ -59,6 +59,7 @@ const defaultCollectibleInput = {
   rarity: "Common",
   index: "",
   sourceProject: "",
+  quote: "",
   birthDate: "",
   expression: "",
   artwork: null,
@@ -196,6 +197,7 @@ const AdminPanel = () => {
         rarity: collectible.rarity || "Common",
         index: collectible.index ?? "",
         sourceProject: collectible.sourceProject || "",
+        quote: collectible.quote || "",
         birthDate: collectible.birthDate ? new Date(collectible.birthDate).toISOString().slice(0, 10) : "",
         expression: collectible.expression || "",
         artwork: null,
@@ -801,6 +803,8 @@ const AdminPanel = () => {
             <input name="index" type="number" min="0" value={collectibleInput.index} onChange={changeCollectibleInput} />
             <p>Source Project</p>
             <input name="sourceProject" type="text" value={collectibleInput.sourceProject} onChange={changeCollectibleInput} />
+            <p>Quote</p>
+            <input name="quote" value={collectibleInput.quote} style={{width: "300px"}} onChange={changeCollectibleInput} />
             <p>Birth Date</p>
             <input name="birthDate" type="date" value={collectibleInput.birthDate} onChange={changeCollectibleInput} />
             <p>Expression</p>

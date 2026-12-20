@@ -27,6 +27,9 @@ const collectible = new mongoose.Schema({
   sourceProject: {
     type: String,
   },
+  quote: {
+    type: String,
+  },
   birthDate: {
     type: Date,
   },

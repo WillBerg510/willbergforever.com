@@ -2,24 +2,21 @@ import { motion } from 'motion/react';
 import '../stylesheets/Collectibles.css';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState, useEffect } from 'react';
+import { collectibleRarities } from '../constants/collectibles.js';
 import collectiblesAPI from '../api/CollectiblesAPI';
 import CollectibleCard from "./CollectibleCard.jsx";
 
-const rarities = {
-  "Common": "#6cef73",
-  "Rare": "#e280ed",
-  "Epic": "#f8ab58",
-};
-
 const Collectibles = (props) => {
-  const { userRefresh } = props;
+  const { userRefresh, setSelectedCollectible } = props;
+  const [raritiesOpen, setRaritiesOpen] = useState(collectibleRarities.map(rarity => false));
+
   const { data: collectibles } = useQuery({
     queryKey: ["collectibles"],
     queryFn: () => collectiblesAPI.getOwnedCollectibles().then(res => {
       if (!res?.data) return null;
       const result = {};
-      Object.keys(rarities).forEach((rarity, index) => {
-        result[rarity] = res.data.collectibles.filter(item => item.rarity == index + 1);
+      collectibleRarities.forEach((rarity, index) => {
+        result[rarity.name] = res.data.collectibles.filter(item => item.rarity == index + 1);
       });
       return result;
     }),
@@ -34,6 +31,10 @@ const Collectibles = (props) => {
     retryDelay: (count) => count * 250,
   });
 
+  const toggleRarityOpen = (index) => {
+    setRaritiesOpen(prev => prev.with(index, !prev[index]));
+  };
+
   return (
     <motion.div
       className="collectibles"
@@ -41,13 +42,32 @@ const Collectibles = (props) => {
 			animate={{ opacity: 1, transition: { duration: 0.25, ease: "easeInOut", delay: 0.15 } }}
 			exit={{ opacity: 0, transition: { duration: 0.2, ease: "easeInOut" } }}
     >
-      <h1>COLLECTIBLES</h1>
-      {collectibles && Object.entries(collectibles).map(([rarity, cards]) =>
-        <div className="collectiblesRarity">
-          <h2>{rarity}</h2>
-          {cards?.map(collectible => <CollectibleCard collectible={collectible} rarities={rarities} totalInRarity={cards.length} />)}
+      <h1 className="collectiblesTitle">COLLECTIBLES</h1>
+      <p className="collectiblesDescription">Collectibles are found by completing daily races, completing factory events, and returning to the site every day. Collectibles are drawn randomly, and you can have several of the same collectible. Once you've obtained four of the same collectible, they can traded in for a random collectible from the next rarity.</p>
+      {collectibles && Object.entries(collectibles).map(([rarity, cards], index) =>
+        <div className={`collectiblesRarity ${raritiesOpen[index] && "open"}`} onClick={() => toggleRarityOpen(index)} style={{
+          '--rarity-color': collectibleRarities[index].color,
+        }}>
+          <h2 className="collectiblesRarityTitle">{rarity.toUpperCase()}</h2>
+          <p className="collectiblesRarityInfo">{cards.filter(card => card.name).length} OF {cards.length} FOUND</p>
+          <p className="collectiblesRarityInfo">{collectibleRarities[index].chance.toUpperCase()}</p>
+          <div className="collectiblesGrid" onClick={e => e.stopPropagation()}>
+            {cards?.map(collectible => <CollectibleCard
+              key={collectible._id}
+              collectible={collectible}
+              totalInRarity={cards.length}
+              onClick={() => setSelectedCollectible({collectible, totalInRarity: cards.length})}
+            />)}
+          </div>
         </div>)
       }
+      <div className="accountBlurb">
+        <p className="accountBlurbText">Want to save your progress?</p>
+        <div className="accountBlurbRight">
+          <button className="accountBlurbButton">CREATE ACCOUNT</button>
+          <button className="accountBlurbButton">SIGN IN</button>
+        </div>
+      </div>
     </motion.div>
   )
 }

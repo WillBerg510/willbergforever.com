@@ -11,13 +11,14 @@ const formidable = require('express-formidable');
 router.post("/", auth, formidable({
   maxFileSize: 20 * 1024 * 1024 * 1024,
 }), async (req, res) => {
-  const { name, rarity, index, sourceProject, birthDate, expression } = req.fields;
+  const { name, rarity, index, sourceProject, quote, birthDate, expression } = req.fields;
   try {
     const newCollectible = new Collectible({
       name,
       rarity,
       index,
       sourceProject,
+      quote,
       birthDate: birthDate || null,
       expression,
       artwork: null,
@@ -45,7 +46,7 @@ router.patch("/one/:id", auth, formidable({
       return res.status(404).json({error: "Requested collectible does not exist"});
     }
 
-    ["name", "rarity", "index", "sourceProject", "birthDate", "expression"].forEach(field => {
+    ["name", "rarity", "index", "sourceProject", "quote", "birthDate", "expression"].forEach(field => {
       if (req.fields[field] !== undefined) {
         collectible[field] = field === "birthDate" && req.fields[field] === "" ? null : req.fields[field];
       }
@@ -119,7 +120,7 @@ router.get("/owned", async (req, res) => {
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const user = await User.findOne({userId: decoded.user});
     const collectibles = (await Collectible.find()
-      .select(["_id", "name", "rarity", "index", "sourceProject", "birthDate", "expression", "artwork"])
+      .select(["_id", "name", "rarity", "index", "sourceProject", "quote", "birthDate", "expression", "artwork"])
       .lean()
     ).map(collectible => ({
       ...collectible,
@@ -129,6 +130,7 @@ router.get("/owned", async (req, res) => {
       if (collectible.count === undefined) {
         delete collectible.name;
         delete collectible.sourceProject;
+        delete collectible.quote;
         delete collectible.birthDate;
         delete collectible.expression;
         delete collectible.artwork;

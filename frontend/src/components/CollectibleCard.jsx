@@ -1,35 +1,28 @@
-import { motion } from 'motion/react';
 import '../stylesheets/Collectibles.css';
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState, useEffect } from 'react';
-import collectiblesAPI from '../api/CollectiblesAPI';
-import collectibleExpressions from '../constants/collectibleExpressions.js';
-import ArtGroup from '../assets/Art Group.png';
+import { collectibleRarities } from '../constants/collectibles.js';
 
-const Collectibles = (props) => {
-  const { collectible, rarities, totalInRarity } = props;
-
+const CollectibleCard = ({ collectible, totalInRarity, onClick }) => {
   return (
-    <div className="collectible" style={{
-      '--card-color': Object.values(rarities)[collectible.rarity - 1],
-    }} onClick={() => window.open(`/admin?editCollectible=${collectible._id}`, '_blank', 'noopener,noreferrer')}>
+    <div className={`collectible ${!collectible.name && "unfound"} ${!onClick && "static"}`} style={{
+      '--card-color': collectibleRarities[collectible.rarity - 1].color,
+    }} onClick={onClick}>
       <div className="collectibleIndexDiv">
         <p className="collectibleIndex">{collectible.index}</p>
-        <p className="collectibleIndexTotal">/ {totalInRarity}</p>
+        <p className="collectibleIndexTotal">/{totalInRarity}</p>
       </div>
-      <p className="collectibleRarity">{Object.keys(rarities)[collectible.rarity - 1].toUpperCase()}</p>
+      <p className="collectibleRarity">{collectibleRarities[collectible.rarity - 1].name.toUpperCase()}</p>
       <div className="collectibleArtworkDiv">
         <img className="collectibleArtwork" src={collectible.artwork} />
       </div>
-      <p className="collectibleName">{collectible.name?.toUpperCase() || ""}</p>
+      <p className="collectibleName">{collectible.name?.toUpperCase() || "NOT FOUND"}</p>
       {collectible.sourceProject && <>
         <p className="collectibleSourceIntro">AS SEEN IN</p>
         <p className="collectibleSource">{collectible.sourceProject.toUpperCase()}</p>
       </>}
-      <p className="collectibleBirthDate">{collectible.birthDate ? new Date(collectible.birthDate).toLocaleDateString({timeZone: "UTC"}) : ""}</p>
+      <p className="collectibleBirthDate">{collectible.birthDate ? new Date(collectible.birthDate).toLocaleDateString(undefined, {timeZone: "GMT"}) : ""}</p>
       {collectible.count !== undefined && <div className="collectibleCount"><p>{collectible.count}</p></div>}
     </div>
   )
 }
 
-export default Collectibles;
+export default CollectibleCard;
