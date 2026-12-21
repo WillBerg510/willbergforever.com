@@ -346,6 +346,7 @@ function App() {
           collectible={selectedCollectible.collectible}
           totalInRarity={selectedCollectible.totalInRarity}
           onClose={() => setSelectedCollectible(null)}
+          isAdmin={isAdmin}
         />
       </div>}
       <AnimatePresence>

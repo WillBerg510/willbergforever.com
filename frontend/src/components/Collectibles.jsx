@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import { collectibleRarities } from '../constants/collectibles.js';
 import collectiblesAPI from '../api/CollectiblesAPI';
 import CollectibleCard from "./CollectibleCard.jsx";
+import ArrowIcon from '../assets/Play.svg';
 
 const Collectibles = (props) => {
   const { userRefresh, setSelectedCollectible } = props;
@@ -43,12 +44,13 @@ const Collectibles = (props) => {
 			exit={{ opacity: 0, transition: { duration: 0.2, ease: "easeInOut" } }}
     >
       <h1 className="collectiblesTitle">COLLECTIBLES</h1>
-      <p className="collectiblesDescription">Collectibles are found by completing daily races, completing factory events, and returning to the site every day. Collectibles are drawn randomly, and you can have several of the same collectible. Once you've obtained four of the same collectible, they can traded in for a random collectible from the next rarity.</p>
+      <p className="collectiblesDescription">Collectibles are found by completing daily races, completing factory events, and returning to the site every day. Collectibles are drawn randomly, and you can receive several of the same collectible. Once you've obtained four of the same collectible, the cards can traded in for a random collectible from the next rarity.</p>
       {collectibles && Object.entries(collectibles).map(([rarity, cards], index) =>
         <div className={`collectiblesRarity ${raritiesOpen[index] && "open"}`} onClick={() => toggleRarityOpen(index)} style={{
           '--rarity-color': collectibleRarities[index].color,
         }}>
           <h2 className="collectiblesRarityTitle">{rarity.toUpperCase()}</h2>
+          <img className={`collectiblesRarityArrow ${raritiesOpen[index] && "open"}`} src={ArrowIcon} />
           <p className="collectiblesRarityInfo">{cards.filter(card => card.name).length} OF {cards.length} FOUND</p>
           <p className="collectiblesRarityInfo">{collectibleRarities[index].chance.toUpperCase()}</p>
           <div className="collectiblesGrid" onClick={e => e.stopPropagation()}>
@@ -56,6 +58,7 @@ const Collectibles = (props) => {
               key={collectible._id}
               collectible={collectible}
               totalInRarity={cards.length}
+              showCount={true}
               onClick={() => setSelectedCollectible({collectible, totalInRarity: cards.length})}
             />)}
           </div>

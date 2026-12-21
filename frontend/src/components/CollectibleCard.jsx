@@ -1,9 +1,10 @@
 import '../stylesheets/Collectibles.css';
 import { collectibleRarities } from '../constants/collectibles.js';
 
-const CollectibleCard = ({ collectible, totalInRarity, onClick }) => {
+const CollectibleCard = (props) => {
+  const { collectible, totalInRarity, onClick, showCount, unavailableForTrade } = props;
   return (
-    <div className={`collectible ${!collectible.name && "unfound"} ${!onClick && "static"}`} style={{
+    <div className={`collectible ${!collectible.name && "unfound"} ${unavailableForTrade && "unavailable"} ${!onClick && "static"}`} style={{
       '--card-color': collectibleRarities[collectible.rarity - 1].color,
     }} onClick={onClick}>
       <div className="collectibleIndexDiv">
@@ -20,7 +21,7 @@ const CollectibleCard = ({ collectible, totalInRarity, onClick }) => {
         <p className="collectibleSource">{collectible.sourceProject.toUpperCase()}</p>
       </>}
       <p className="collectibleBirthDate">{collectible.birthDate ? new Date(collectible.birthDate).toLocaleDateString(undefined, {timeZone: "GMT"}) : ""}</p>
-      {collectible.count !== undefined && <div className="collectibleCount"><p>{collectible.count}</p></div>}
+      {(showCount && collectible.count !== undefined) && <div className="collectibleCount"><p>{collectible.count}</p></div>}
     </div>
   )
 }
