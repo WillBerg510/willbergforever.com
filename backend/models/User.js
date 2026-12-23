@@ -16,6 +16,20 @@ const user = new mongoose.Schema({
   collectibles: {
     type: Map,
     of: Number,
+  },
+  lastDailyClaim: {
+    type: Date,
+  },
+  dailyCollectibleLocation: {
+    type: Number,
+    required: true,
+    default: 0,
+  },
+  lastRacesClaim: {
+    type: Date,
+  },
+  lastFactoryEventClaim: {
+    type: String,
   }
 });
 

@@ -2,11 +2,12 @@ import '../stylesheets/Collectibles.css';
 import { collectibleRarities } from '../constants/collectibles.js';
 
 const CollectibleCard = (props) => {
-  const { collectible, totalInRarity, onClick, showCount, unavailableForTrade } = props;
+  const { collectible, totalInRarity, onClick, showCount, unavailableForTrade, drawing } = props;
   return (
-    <div className={`collectible ${!collectible.name && "unfound"} ${unavailableForTrade && "unavailable"} ${!onClick && "static"}`} style={{
+    <div className={`collectible ${!collectible.name && "unfound"} ${unavailableForTrade && "unavailable"} ${!onClick && "static"} ${drawing && "drawing"}`} style={{
       '--card-color': collectibleRarities[collectible.rarity - 1].color,
     }} onClick={onClick}>
+      {drawing && <span className="collectibleDrawVeil" />}
       <div className="collectibleIndexDiv">
         <p className="collectibleIndex">{collectible.index}</p>
         <p className="collectibleIndexTotal">/{totalInRarity}</p>

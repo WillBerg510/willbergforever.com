@@ -17,8 +17,28 @@ const collectiblesAPI = {
     return await API.delete(`/collectibles/one/${collectibleId}`);
   },
 
+  drawDailyCollectible: async () => {
+    return await API.patch(`/collectibles/daily`);
+  },
+
+  getDailyCollectibleStatus: async () => {
+    return await API.get(`/collectibles/daily`);
+  },
+
   getOwnedCollectibles: async () => {
     return await API.get(`/collectibles/owned`);
+  },
+
+  drawRacesCollectible: async () => {
+    return await API.patch(`/collectibles/races`);
+  },
+
+  getRacesCollectibleStatus: async () => {
+    return await API.get(`/collectibles/races`);
+  },
+
+  tradeCollectible: async (collectibleId) => {
+    return await API.patch(`/collectibles/trade`, {collectibleId});
   },
 
   saveCollectible: async (url, collectibleInput, method = "post") => {

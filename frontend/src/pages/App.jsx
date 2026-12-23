@@ -24,6 +24,7 @@ import imagesToLoad from '../constants/imagesToLoad.js';
 import WillBergLogo from '../assets/WillBergLogo.png';
 import Collectibles from '../components/Collectibles.jsx';
 import CollectibleInfo from '../components/CollectibleInfo.jsx';
+import CardDraw from '../components/CardDraw.jsx';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -56,6 +57,7 @@ function App() {
   const [miniplayerEligible, setMiniplayerEligible] = useState(false);
   const [playerReturningFromMiniplayer, setPlayerReturningFromMiniplayer] = useState(false);
   const [playerIndex, setPlayerIndex] = useState(1);
+  const [cardDraw, setCardDraw] = useState(null);
   const client = useQueryClient();
   const navigate = useNavigate();
 
@@ -247,6 +249,18 @@ function App() {
     }, 500);
   }, [mainHeadingReady]);
 
+  const onTradeSuccess = () => {
+    setSelectedCollectible(previous => {
+      return {
+        ...previous,
+        collectible: {
+          ...previous.collectible,
+          count: previous.collectible.count - 4,
+        },
+      };
+    });
+  };
+
   return (
     <div id="app">
       <div
@@ -319,10 +333,10 @@ function App() {
       {(openMiscWindow == "updates") && <div className="windowOnTop" onClick={closeWindows}>
         <UpdatesBox allUpdatesOpen={true} isAdmin={isAdmin} full={true} toggleSeeMore={toggleSeeMore} userVerifyFailed={userVerifyFailed} userRefresh={userRefresh} closeWindows={closeWindows} />
       </div>}
-      {(openMiscWindow == "races") && <div className="windowOnTop" onClick={closeWindows}>
-        <DailyRaces closeWindows={closeWindows} getRace={getRace} userRefresh={userRefresh} />
+      {(openMiscWindow == "races" && !cardDraw) && <div className="windowOnTop" onClick={closeWindows}>
+        <DailyRaces closeWindows={closeWindows} getRace={getRace} userRefresh={userRefresh} setCardDraw={setCardDraw} />
       </div>}
-      {(openMiscWindow == "factory") && <div className="windowOnTop" onClick={closeWindows}>
+      {(openMiscWindow == "factory" && !cardDraw) && <div className="windowOnTop" onClick={closeWindows}>
         <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} userRefresh={userRefresh} />
       </div>}
       {(initialLoad > 0 && beginLoad) && <>
@@ -334,20 +348,24 @@ function App() {
           <Island focusRegion={focusRegion} setFocusRegion={setFocusRegion} focusDivision={focusDivision} setFocusDivision={setFocusDivision}
             isDivisionExiting={isDivisionExiting} setIsDivisionExiting={setIsDivisionExiting} setOpenProject={setOpenProject} isAdmin={isAdmin}
             setOpenMiscWindow={setOpenMiscWindow} firstOpen={firstOpen} setFirstOpen={setFirstOpen} listMode={listMode} returnButtonClicked={returnButtonClicked}
-            mapSelected={mapSelected} raceMode={raceLevel != -1} raceProjects={raceProjects} checkRaceComplete={checkRaceComplete}
+            mapSelected={mapSelected} raceMode={raceLevel != -1} raceProjects={raceProjects} checkRaceComplete={checkRaceComplete} setCardDraw={setCardDraw}
           />
         }
       </AnimatePresence>
       {(raceLevel != -1) && <div className={`windowOnTop ${raceTime != -1 && (raceResults ? "return" : "hidden")}`} onClick={exitRaceResults}>
         <RaceBox projects={raceProjects} startTime={raceTime} setStartTime={setRaceTime} raceResults={raceResults} exitRaceResults={exitRaceResults} raceLevel={raceLevel} raceDate={raceDate} />
       </div>}
-      {selectedCollectible && <div className="windowOnTop" onClick={() => setSelectedCollectible(null)}>
+      {(selectedCollectible && !cardDraw) && <div className="windowOnTop" onClick={() => setSelectedCollectible(null)}>
         <CollectibleInfo
           collectible={selectedCollectible.collectible}
           totalInRarity={selectedCollectible.totalInRarity}
           onClose={() => setSelectedCollectible(null)}
           isAdmin={isAdmin}
+          setCardDraw={setCardDraw}
         />
+      </div>}
+      {cardDraw && <div className="windowOnTop" onClick={() => setCardDraw(null)}>
+        <CardDraw type={cardDraw} closeWindows={() => setCardDraw(null)} onTradeSuccess={onTradeSuccess} />
       </div>}
       <AnimatePresence>
         {!listMode && <motion.div

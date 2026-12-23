@@ -2,8 +2,10 @@ const express = require('express');
 const router = express.Router();
 const Collectible = require("../models/Collectible.js");
 const User = require("../models/User.js");
+const Race = require("../models/Race.js");
 const auth = require("../utils/auth.js");
 const jwt = require('jsonwebtoken');
+const refreshRaces = require("../utils/refreshRaces.js");
 const { uploadToS3, deleteFromS3 } = require("../utils/s3Client.js");
 const formidable = require('express-formidable');
 
@@ -143,18 +145,124 @@ router.get("/owned", async (req, res) => {
   }
 });
 
+// Get status of whether daily collectible card is available
+router.get("/daily", async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
+    const todayDate = today.toISOString().split('T')[0];
+    const user = await User.findOne({userId: decoded.user});
+    return res.status(200).json({
+      available: !user.lastDailyClaim || user.lastDailyClaim.toISOString().split('T')[0] < todayDate,
+      location: user.dailyCollectibleLocation,
+    });
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Get status of whether races collectible card is available
+router.get("/races", refreshRaces, async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
+    const todayDate = today.toISOString().split('T')[0];
+    const user = await User.findOne({userId: decoded.user});
+    const races = await Race.find().select("times");
+    return res.status(200).json(
+      races.every(race => race.times?.has(decoded.user)) && (!user.lastRacesClaim || user.lastRacesClaim.toISOString().split('T')[0] < todayDate)
+    );
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+const drawCard = async () => {
+  const rarityNumber = Math.floor(Math.random() * 100);
+  const rarity = rarityNumber < 1 ? 3 : rarityNumber < 10 ? 2 : 1;
+  const [collectible] = await Collectible.aggregate([
+    { $match: {rarity} },
+    { $sample: {size: 1}},
+  ]);
+  return collectible;
+}
+
+// Draw daily collectible card
+router.patch("/daily", async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
+    const todayDate = today.toISOString().split('T')[0];
+    const user = await User.findOne({userId: decoded.user});
+    if (user.lastDailyClaim && user.lastDailyClaim.toISOString().split('T')[0] >= todayDate) {
+      return res.status(500).json({error: "Daily collectible already claimed today"});
+    }
+    const collectible = await drawCard(decoded.user);
+    await User.findOneAndUpdate(
+      {userId: decoded.user},
+      {
+        $inc: {[`collectibles.${collectible._id}`]: 1},
+        $set: {
+          lastDailyClaim: today,
+          dailyCollectibleLocation: Math.floor(Math.random() * 5),
+        },
+      },
+      {upsert: true},
+    );
+    collectible.totalInRarity = await Collectible.countDocuments({rarity: collectible.rarity});
+    res.status(200).json({collectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Draw races collectible card
+router.patch("/races", refreshRaces, async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
+    const todayDate = today.toISOString().split('T')[0];
+    const user = await User.findOne({userId: decoded.user});
+    const races = await Race.find().select("times");
+    if (!races.every(race => race.times?.has(decoded.user))) {
+      return res.status(500).json({error: "User has not completed all of the day's races"});
+    }
+    if (user.lastRacesClaim && user.lastRacesClaim.toISOString().split('T')[0] >= todayDate) {
+      return res.status(500).json({error: "Races collectible already claimed today"});
+    }
+    const collectible = await drawCard(decoded.user);
+    await User.findOneAndUpdate(
+      {userId: decoded.user},
+      {
+        $inc: {[`collectibles.${collectible._id}`]: 1},
+        $set: {
+          lastRacesClaim: today,
+        },
+      },
+      {upsert: true},
+    );
+    collectible.totalInRarity = await Collectible.countDocuments({rarity: collectible.rarity});
+    res.status(200).json({collectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
 // Draw a random collectible card
 router.patch("/draw", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
     if (!user_token) return res.status(500).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
-    const rarityNumber = Math.floor(Math.random() * 100);
-    const rarity = rarityNumber < 1 ? 3 : rarityNumber < 10 ? 2 : 1;
-    const [collectible] = await Collectible.aggregate([
-      { $match: {rarity} },
-      { $sample: {size: 1}},
-    ]);
+    const collectible = drawCard();
     await User.findOneAndUpdate(
       {userId: decoded.user},
       {$inc: {[`collectibles.${collectible._id}`]: 1}},

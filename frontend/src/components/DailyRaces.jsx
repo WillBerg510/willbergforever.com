@@ -2,8 +2,12 @@ import '../stylesheets/DailyRaces.css';
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import racesAPI from '../api/RacesAPI';
+import collectiblesAPI from '../api/CollectiblesAPI';
 import raceLevels from '../constants/raceLevels';
 import BobTable from '../assets/Bob Table.png';
+import CollectibleIcon from '../assets/One Collectible.png';
+import CurvedArrow from '../assets/Curved Arrow.svg';
+import SmallArrow from '../assets/Small Arrow.svg';
 
 const framerate = 20.5;
 
@@ -26,8 +30,9 @@ const formatRaceTime = (time) => {
 };
 
 const DailyRaces = (props) => {
-  const { closeWindows, getRace, userRefresh } = props;
+  const { closeWindows, getRace, userRefresh, setCardDraw } = props;
   const [animationLoaded, setAnimationLoaded] = useState(false);
+  const [imagesLoaded, setImagesLoaded] = useState(0);
   const [currentFrame, setCurrentFrame] = useState(0);
 
   useEffect(() => {
@@ -39,6 +44,10 @@ const DailyRaces = (props) => {
       setAnimationLoaded(true);
     });
   }, []);
+
+  const onImageLoad = () => {
+    setImagesLoaded(previous => previous + 1);
+  };
 
   const { data: races } = useQuery({
     queryKey: ["races"],
@@ -53,8 +62,14 @@ const DailyRaces = (props) => {
     retryDelay: (count) => count * 250,
   });
 
+  const { data: racesCollectibleAvailable, isFetchedAfterMount } = useQuery({
+      queryKey: ["racesCollectibleAvailable"],
+      refetchOnMount: 'always',
+      queryFn: () => collectiblesAPI.getRacesCollectibleStatus().then(res => res?.data),
+    });
+
   useEffect(() => {
-    if (!animationLoaded || !races) return;
+    if (!animationLoaded || !races || !isFetchedAfterMount || imagesLoaded < 5) return;
 
     let animationFrames = Array.from({ length: 37 }, (_, index) => index);
     let animationStart;
@@ -87,21 +102,30 @@ const DailyRaces = (props) => {
     return () => {
       window.cancelAnimationFrame(animationFrame);
     };
-  }, [animationLoaded, races]);
+  }, [animationLoaded, imagesLoaded, races, isFetchedAfterMount]);
 
   const startRace = (level) => {
     getRace(level);
   };
 
+  const openRacesCollectible = (e) => {
+    e.stopPropagation();
+    if (racesCollectibleAvailable) setCardDraw("races");
+  }
+
   return (
-    <div className="dailyRacesBox" style={{display: (animationLoaded && races) ? "flex" : "none"}} onClick={(e) => e.stopPropagation()}>
+    <div className="dailyRacesBox" style={{display: (animationLoaded && races && isFetchedAfterMount && imagesLoaded >= 5) ? "flex" : "none"}} onClick={(e) => e.stopPropagation()}>
       <div className="dailyRacesCloseButton" onClick={closeWindows}>
         <p>CLOSE</p>
       </div>
       <h2 className="dailyRacesHeader">BOB'S DAILY RACES</h2>
       <div className="dailyRacesContent">
         <div className="racesList">
-          <p className="racesDescription">How well do you know the locations of projects on this site? Test your knowledge with three races to play every day!</p>
+          <p className="racesDescription">
+            How well do you know the locations of projects on this site?
+            Test your knowledge with three races to play every day.
+            Complete all races for a collectible!
+          </p>
           {races && Object.entries(raceLevels).map(([level, number]) => {
             const race = races.find(race => race.level == number);
             return (
@@ -123,6 +147,12 @@ const DailyRaces = (props) => {
                     <p className="raceTimeTitle">TODAY'S BEST</p>
                     <p className="raceTimeText">{formatRaceTime(race?.bestTime)}</p>
                   </div>
+                  {race.level == 4 ? <>
+                    <img className="racesSmallArrow raceSide" src={SmallArrow} onLoad={onImageLoad} />
+                    <div className={`racesCollectibleClaim raceSide ${racesCollectibleAvailable && "available"}`} onClick={openRacesCollectible}>
+                      <img src={CollectibleIcon} onLoad={onImageLoad} />
+                    </div>
+                  </> : <img className={`racesCurvedArrow raceSide ${race.level == 5 && "low"}`} src={CurvedArrow} onLoad={onImageLoad} />}
                 </div>
               </div>
             );
@@ -131,7 +161,7 @@ const DailyRaces = (props) => {
         <div className="racesAnimationContainer">
           <div className="racesAnimationCutoff">
             {(animationLoaded && races) && <img className="racesAnimation" src={bobAnimationFrames[currentFrame]} />}
-            <img className="racesAnimationTable" src={BobTable} />
+            <img className="racesAnimationTable" src={BobTable} onLoad={onImageLoad} />
           </div>
         </div>
       </div>

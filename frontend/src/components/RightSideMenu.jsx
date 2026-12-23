@@ -4,6 +4,7 @@ import YouTubeIcon from "../assets/YouTube.svg";
 import GitHubIcon from "../assets/GitHub.svg";
 import AppleMusicIcon from "../assets/Apple Music.svg";
 import InstagramIcon from "../assets/Instagram.svg";
+import Collectibles from "../assets/Collectibles.png";
 import '../stylesheets/RightSideMenu.css';
 
 const externals = [
@@ -40,7 +41,10 @@ const RightSideMenu = (props) => {
           <img className="rightSideLink" src={external.icon} onClick={() => onButtonClick(external.link)} />
         )}
       </div>
-      <button className="rightSideButton" onClick={openCollectibles}>COLLECTIBLES</button>
+      <div className="collectiblesButton" onClick={openCollectibles}>
+        <img className="collectiblesIcon" src={Collectibles} />
+        <p className="collectiblesButtonText">COLLECTIBLES</p>
+      </div>
     </div>
   );
 };

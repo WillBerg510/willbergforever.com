@@ -27,7 +27,7 @@
   font-family: wbf3;
   margin: 0.5em;
   border-radius: 999px;
-  height: 2em;
+  height: 2.15em;
   font-weight: 500;
   background-color: rgba(255,255,255,0.8);
   opacity: 1;
@@ -40,7 +40,7 @@
 .rightSideButton:hover {
   background-color: black;
   color: white;
-  transform: scale(110%);
+  transform: scale(115%);
 }
 
 .externals {
@@ -64,6 +64,41 @@
   filter: invert(1);
   opacity: 1;
   transform: scale(120%);
+}
+
+.collectiblesButton {
+  display: flex;
+  font-family: wbf3;
+  align-items: center;
+  gap: 0.3em;
+  cursor: pointer;
+  border-radius: 999px;
+  margin-top: 1.35em;
+  background-color: rgba(255, 255, 255, 0.8);
+  transition: transform 0.15s ease-in-out, background-color 0.15s ease-in-out;
+}
+
+.collectiblesButton:hover {
+  transform: scale(115%);
+  background-color: black;
+}
+
+.collectiblesIcon {
+  height: 5.5em;
+  aspect-ratio: 1;
+  margin: -1.6em -0.6em;
+}
+
+.collectiblesButtonText {
+  margin: 0 1em 0 0;
+  font-size: 1em;
+  color: black;
+  font-weight: 500;
+  transition: color 0.15s ease-in-out;
+}
+
+.collectiblesButton:hover .collectiblesButtonText {
+  color: white;
 }
 
 @media (max-width: 800px) {

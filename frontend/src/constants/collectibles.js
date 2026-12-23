@@ -24,3 +24,26 @@ export const collectibleRarities = [
     chance: "1% Chance To Draw",
   }
 ];
+
+export const dailyCollectibleLocations = [
+  {
+    position: [73.25, 39],
+    arrow: "down",
+  },
+  {
+    position: [32, 40],
+    arrow: "down",
+  },
+  {
+    position: [28, 65.5],
+    arrow: "up",
+  },
+  {
+    position: [67.75, 58.5],
+    arrow: "up",
+  },
+  {
+    position: [48.75, 72.5],
+    arrow: "down",
+  },
+];

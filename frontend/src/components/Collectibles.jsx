@@ -1,7 +1,7 @@
 import { motion } from 'motion/react';
 import '../stylesheets/Collectibles.css';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { collectibleRarities } from '../constants/collectibles.js';
 import collectiblesAPI from '../api/CollectiblesAPI';
 import CollectibleCard from "./CollectibleCard.jsx";
@@ -10,9 +10,13 @@ import ArrowIcon from '../assets/Play.svg';
 const Collectibles = (props) => {
   const { userRefresh, setSelectedCollectible } = props;
   const [raritiesOpen, setRaritiesOpen] = useState(collectibleRarities.map(rarity => false));
+  const [hasTopFade, setHasTopFade] = useState(false);
+  const [hasBottomFade, setHasBottomFade] = useState(false);
+  const collectiblesRef = useRef(null);
 
   const { data: collectibles } = useQuery({
     queryKey: ["collectibles"],
+    refetchOnMount: 'always',
     queryFn: () => collectiblesAPI.getOwnedCollectibles().then(res => {
       if (!res?.data) return null;
       const result = {};
@@ -32,17 +36,41 @@ const Collectibles = (props) => {
     retryDelay: (count) => count * 250,
   });
 
+  useEffect(() => {
+    const collectiblesElement = collectiblesRef.current;
+    if (!collectiblesElement) return;
+
+    const updateFadeState = () => {
+      setHasTopFade(collectiblesElement.scrollTop > 0);
+      setHasBottomFade(
+        collectiblesElement.scrollTop + collectiblesElement.clientHeight < collectiblesElement.scrollHeight - 1
+      );
+    };
+
+    updateFadeState();
+    collectiblesElement.addEventListener('scroll', updateFadeState);
+    const resizeObserver = new ResizeObserver(updateFadeState);
+    resizeObserver.observe(collectiblesElement);
+    Array.from(collectiblesElement.children).forEach(child => resizeObserver.observe(child));
+
+    return () => {
+      collectiblesElement.removeEventListener('scroll', updateFadeState);
+      resizeObserver.disconnect();
+    };
+  }, [collectibles, raritiesOpen]);
+
   const toggleRarityOpen = (index) => {
     setRaritiesOpen(prev => prev.with(index, !prev[index]));
   };
 
   return (
     <motion.div
-      className="collectibles"
+      className={`collectiblesFrame${hasTopFade ? ' hasTopFade' : ''}${hasBottomFade ? ' hasBottomFade' : ''}`}
       initial={{ opacity: 0 }}
 			animate={{ opacity: 1, transition: { duration: 0.25, ease: "easeInOut", delay: 0.15 } }}
 			exit={{ opacity: 0, transition: { duration: 0.2, ease: "easeInOut" } }}
     >
+			<div className="collectibles" ref={collectiblesRef}>
       <h1 className="collectiblesTitle">COLLECTIBLES</h1>
       <p className="collectiblesDescription">Collectibles are found by completing daily races, completing factory events, and returning to the site every day. Collectibles are drawn randomly, and you can receive several of the same collectible. Once you've obtained four of the same collectible, the cards can traded in for a random collectible from the next rarity.</p>
       {collectibles && Object.entries(collectibles).map(([rarity, cards], index) =>
@@ -70,6 +98,7 @@ const Collectibles = (props) => {
           <button className="accountBlurbButton">CREATE ACCOUNT</button>
           <button className="accountBlurbButton">SIGN IN</button>
         </div>
+      </div>
       </div>
     </motion.div>
   )

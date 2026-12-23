@@ -1,7 +1,7 @@
 .island {
   width: min(96vw, calc(137.5vh));
   display: block;
-  margin-left: 1.5em;
+  margin-left: 0.5em;
   aspect-ratio: 1.45;
   position: fixed;
   overflow: hidden;
@@ -117,6 +117,36 @@
 
 .regionNameTextAlone {
   font-size: 1.8em;
+}
+
+.dailyCollectible {
+  width: 6.5em;
+  height: 6.5em;
+  border-radius: 999px;
+}
+
+.dailyCollectibleIcon {
+  height: 100%;
+}
+
+.dailyCollectible .regionTriangleBottom {
+  bottom: -1.25em;
+}
+
+.dailyCollectible .regionTriangleTop {
+  top: -1.25em;
+}
+
+.regionName:hover .dailyCollectible {
+  background-color: #16c2dc;
+}
+
+.regionName:hover .dailyCollectible .regionTriangleTop {
+  border-bottom: 1.5em solid #16c2dc;
+}
+
+.regionName:hover .dailyCollectible .regionTriangleBottom {
+  border-top: 1.5em solid #16c2dc;
 }
 
 .projectIconFull {

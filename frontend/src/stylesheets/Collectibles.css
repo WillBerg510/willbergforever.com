@@ -1,9 +1,44 @@
+.collectiblesFrame {
+  position: relative;
+  width: calc(min(96vw, calc(105vh)) + 2em);
+  height: 95%;
+  z-index: 2;
+}
+
+.collectiblesFrame::before,
+.collectiblesFrame::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0.7em;
+  height: 2em;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease-out;
+}
+
+.collectiblesFrame::before {
+  top: 0;
+  background: linear-gradient(to bottom, rgba(92, 171, 232, 0.95), rgba(92, 171, 232, 0));
+}
+
+.collectiblesFrame::after {
+  bottom: -0.2em;
+  background: linear-gradient(to top, rgba(92, 171, 232, 0.95), rgba(92, 171, 232, 0));
+}
+
+.collectiblesFrame.hasTopFade::before,
+.collectiblesFrame.hasBottomFade::after {
+  opacity: 1;
+}
+
 .collectibles {
   font-family: wbf3;
-  z-index: 2;
-  width: min(96vw, calc(105vh));
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
   overflow-y: scroll;
-  height: 95%;
   scrollbar-gutter: stable;
   overscroll-behavior: contain;
   padding: 0 1em;
@@ -157,6 +192,89 @@
   pointer-events: none;
 }
 
+.collectible.drawing {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  overflow: hidden;
+  will-change: transform, filter, opacity;
+  animation:
+    collectibleBrightness 0.8s linear both,
+    collectibleDrawScale 1s cubic-bezier(0.2, 0.8, 0.3, 1) both,
+    collectibleRarityGlow 0.9s ease-in-out 0.9s forwards;
+}
+
+.collectible.drawing:hover {
+  transform: translate(-50%, -50%);
+}
+
+.collectible.drawing .collectibleDrawVeil {
+  position: absolute;
+  height: 50em;
+  width: 50em;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  filter: blur(1em);
+  z-index: 5;
+  background-color: white;
+  will-change: transform;
+  animation: collectibleReveal 0.8s ease-in-out 0.6s both;
+}
+
+@keyframes collectibleBrightness {
+  0% {
+    opacity: 0;
+    filter: brightness(0);
+  }
+  50% {
+    filter: brightness(0);
+    opacity: 1;
+  }
+  100% {
+    filter: brightness(1);
+  }
+}
+
+@keyframes collectibleDrawScale {
+  0% {
+    animation-timing-function: ease-in-out;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  40% {
+    animation-timing-function: ease-in-out;
+    transform: translate(-50%, -50%) scale(1.2);
+  }
+  100% {
+    animation-timing-function: ease-in-out;
+    transform: translate(-50%, -50%) scale(1.1);
+  }
+}
+
+@keyframes collectibleReveal {
+  0% {
+    transform: translate(-23.5%, -23.5%) rotate(45deg);
+  }
+  100% {
+    transform: translate(15%, 15%) rotate(45deg);
+  }
+}
+
+@keyframes collectibleRarityGlow {
+  0% {
+    animation-timing-function: ease-in-out;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  50% {
+    animation-timing-function: ease-in-out;
+    filter: drop-shadow(0 0 1em var(--card-color));
+  }
+  100% {
+    filter: drop-shadow(0 0 0 transparent);
+  }
+}
+
 .collectibleIndexDiv {
   position: absolute;
   top: 0.25em;
@@ -295,7 +413,7 @@
 .accountBlurb {
   display: flex;
   align-items: center;
-  margin-top: 2em;
+  margin-block: 2em;
   margin-inline: auto;
   width: fit-content;
   background-color: rgba(0, 0, 0, 0.1);
@@ -394,6 +512,37 @@
   gap: 1em;
 }
 
+.collectibleTradeButton {
+  font-family: wbf3;
+  font-size: 1.5em;
+  font-weight: 650;
+  background-color: white;
+  width: fit-content;
+  width: 40%;
+  margin-left: 30%;
+  margin-top: 1em;
+  cursor: pointer;
+  padding-block: 0.25em;
+  border-radius: 999px;
+  user-select: none;
+  transition: background-color 0.15s ease-in-out,
+  color 0.15s ease-in-out,
+  transform 0.15s ease-in-out;
+}
+
+.collectibleTradeButton.unavailable {
+  pointer-events: none;
+  opacity: 0.5;
+  background-color: #444444;
+  color: #777777;
+}
+
+.collectibleTradeButton:hover {
+  background-color: hsl(from var(--next-rarity-color) h calc(s - 5) calc(l - 15));
+  color: white;
+  transform: scale(115%);
+}
+
 .collectibleCloseButton {
   position: absolute;
   font-size: 1.25em;
@@ -420,6 +569,53 @@
 .collectibleCloseButton:hover {
   background-color: white;
   color: black;
+}
+
+.cardDraw {
+  width: 100%;
+  height: 100%;
+}
+
+.cardDrawTitle {
+  font-family: wbf3;
+  position: absolute;
+  font-size: 2em;
+  font-weight: 700;
+  top: 0.5em;
+  left: 50%;
+  transform: translateX(-50%);
+  color: white;
+  letter-spacing: 0.05em;
+  -webkit-text-stroke: 0.125em black;
+  paint-order: stroke fill;
+  margin: 0;
+  animation: fadeIn 0.25s ease-in-out;
+}
+
+.closeCardDraw {
+  position: absolute;
+  animation: fadeIn ease-in-out 0.25s;
+  font-family: wbf3;
+  font-weight: 700;
+  background-color: white;
+  font-size: 2em;
+  line-height: 1.8em;
+  width: 7em;
+  border-radius: 999px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 2em;
+  box-shadow: 0.2em 0.2em 0.5em rgba(0, 0, 0, 0.5);
+  cursor: pointer;
+  transition: background-color 0.15s ease-in-out,
+  color 0.15s ease-in-out,
+  transform 0.15s ease-in-out;
+}
+
+.closeCardDraw:hover {
+  background-color: black;
+  color: white;
+  transform: translateX(-50%) scale(115%);
 }
 
 @media (max-width: 800px) {
