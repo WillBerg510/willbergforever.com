@@ -5,7 +5,7 @@ import CollectibleCard from './CollectibleCard';
 
 const CardDraw = (props) => {
   const { type, closeWindows, onTradeSuccess } = props;
-  const [collectible, setCollectible] = useState(null);
+  const [collectibles, setCollectibles] = useState(null);
   const [canClose, setCanClose] = useState(false);
   const client = useQueryClient();
   
@@ -13,7 +13,7 @@ const CardDraw = (props) => {
     mutationFn: () => collectiblesAPI.drawDailyCollectible().then(res => res?.data?.collectible),
     onSuccess: (res) => {
       client.invalidateQueries(["dailyCollectibleAvailable"]);
-      setCollectible(res);
+      setCollectibles([res]);
     },
   });
 
@@ -21,26 +21,35 @@ const CardDraw = (props) => {
     mutationFn: () => collectiblesAPI.drawRacesCollectible().then(res => res?.data?.collectible),
     onSuccess: (res) => {
       client.invalidateQueries(["racesCollectibleAvailable"]);
-      setCollectible(res);
+      setCollectibles([res]);
     },
   });
 
   const { mutate: tradeCollectible } = useMutation({
     mutationFn: (collectibleId) => collectiblesAPI.tradeCollectible(collectibleId).then(res => res?.data?.collectible),
     onSuccess: (res, collectibleId) => {
-      setCollectible(res);
+      setCollectibles([res]);
       onTradeSuccess(collectibleId);
+    },
+  });
+
+  const { mutate: drawFactoryCollectibles } = useMutation({
+    mutationFn: () => collectiblesAPI.drawFactoryCollectibles().then(res => res?.data?.collectibles),
+    onSuccess: (res) => {
+      client.invalidateQueries(["factoryCollectibleAvailable"]);
+      setCollectibles(res);
     },
   });
 
   useEffect(() => {
     if (type == "daily") drawDailyCollectible();
     else if (type == "races") drawRacesCollectible();
+    else if (type == "factory") drawFactoryCollectibles();
     else tradeCollectible(type);
     setTimeout(() => {
       setCanClose(true);
       client.invalidateQueries(["collectibles"]);
-    }, 1700);
+    }, type == "factory" ? 3500 : 1700);
   }, []);
 
   const screenClicked = (e) => {
@@ -51,7 +60,11 @@ const CardDraw = (props) => {
   return (
     <div className="cardDraw" onClick={screenClicked}>
       <h2 className="cardDrawTitle">{type == "daily" ? "DAILY CARD DRAW" : type == "races" ? "DAILY RACES REWARD" : type == "mission" ? "MISSION REWARD" : type == "factory" ? "FACTORY EVENT REWARD" : "CARD TRADE"}</h2>
-      {collectible && <CollectibleCard collectible={collectible} totalInRarity={collectible.totalInRarity} showCount={false} drawing={true} />}
+      <div className="cardDrawGrid">
+        {collectibles?.map((collectible, index) =>
+          <CollectibleCard collectible={collectible} totalInRarity={collectible.totalInRarity} showCount={false} drawing={true} drawingIndex={index} />
+        )}
+      </div>
       {canClose && <div className="closeCardDraw">RETURN</div>}
     </div>
   )

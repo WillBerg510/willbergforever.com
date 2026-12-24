@@ -3,6 +3,8 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const cookieparser = require('cookie-parser');
 
+require("dotenv").config();
+
 const updatesRouter = require("./routes/updates.js");
 const adminRouter = require("./routes/admin.js");
 const userRouter = require("./routes/user.js");
@@ -10,8 +12,6 @@ const projectsRouter = require("./routes/projects.js");
 const racesRouter = require("./routes/races.js");
 const factoryRouter = require("./routes/factory.js");
 const collectiblesRouter = require("./routes/collectibles.js");
-
-require("dotenv").config();
 
 const PORT = process.env.PORT || 5050;
 const app = express();

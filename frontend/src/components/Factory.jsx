@@ -4,10 +4,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion, steps } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import factoryAPI from '../api/FactoryAPI.js';
+import collectiblesAPI from '../api/CollectiblesAPI.js';
 import factoryParts from '../constants/factoryParts.js';
 import Found from '../assets/Right.png';
 import Needed from '../assets/Wrong.png';
 import ViewIcon from "../assets/View.svg";
+import CollectiblesIcon from "../assets/Three Collectibles.svg";
 
 const framerate = 28;
 
@@ -22,7 +24,7 @@ const factoryAnimationFrames = Object.entries(
 ).map(([, frame]) => frame);
 
 const Factory = (props) => {
-  const { closeWindows, isAdmin, openFactoryPlayer, userRefresh } = props;
+  const { closeWindows, isAdmin, openFactoryPlayer, userRefresh, setCardDraw } = props;
   const [animationLoaded, setAnimationLoaded] = useState(false);
   const [imagesLoaded, setImagesLoaded] = useState(0);
   const [conveyorFrame, setConveyorFrame] = useState(0);
@@ -68,6 +70,12 @@ const Factory = (props) => {
       const eventId = res?.data?.factoryEvent?._id;
       if (eventId) navigate(`/admin?editFactoryEvent=${eventId}`);
     },
+  });
+
+  const { data: factoryCollectibleAvailable, isFetchedAfterMount: availableFetchedAfterMount } = useQuery({
+    queryKey: ["factoryCollectibleAvailable"],
+    refetchOnMount: 'always',
+    queryFn: () => collectiblesAPI.getFactoryCollectibleStatus().then(res => res?.data),
   });
 
   const { mutate: assembleParts } = useMutation({
@@ -119,7 +127,7 @@ const Factory = (props) => {
   });
 
   return (
-    <div className={`factoryBox ${!factoryEvent && "noEvent"}`} style={{display: (animationLoaded && imagesLoaded >= requiredImageCount && !isPending && isFetchedAfterMount && isSuccess) ? "flex" : "none"}} onClick={(e) => e.stopPropagation()}>
+    <div className={`factoryBox ${!factoryEvent && "noEvent"}`} style={{display: (animationLoaded && imagesLoaded >= requiredImageCount && !isPending && isFetchedAfterMount && availableFetchedAfterMount && isSuccess) ? "flex" : "none"}} onClick={(e) => e.stopPropagation()}>
       <div className="factoryCloseButton" onClick={closeWindows}>
         <p>CLOSE</p>
       </div>
@@ -127,7 +135,11 @@ const Factory = (props) => {
       <div className="factoryInfo">
         {factoryEvent && <>
           <p className="factoryEventTitle">CURRENT EVENT: {factoryEvent?.name}</p>
-          <p className="factoryDescription">A new Will Berg project is in the works! Five items have been scattered across project descriptions around the site. Collect them all and return here to assemble a SNEAK PEEK of this upcoming project.</p>
+          <p className="factoryDescription">
+            A new Will Berg project is in the works!
+            Five items have been scattered across project descriptions around the site.
+            Collect them all and return here to assemble three collectibles and a SNEAK PEEK of this upcoming project.
+          </p>
         </>}
       </div>
       {!factoryEvent && <p className="factoryNoEvent">No current factory event. Check back some other time!</p>}
@@ -145,13 +157,22 @@ const Factory = (props) => {
             ASSEMBLE
           </motion.div>}
           {(factoryEvent?.claimed || animationStarted) && <motion.div
-            key="player"
-            className="factoryPlayerButton"
+            key="factoryPlayerButton"
+            className={`factoryButton factoryViewButton`}
             onClick={() => openFactoryPlayer(factoryEvent._id)}
             initial={{opacity: 0}}
             animate={{opacity: 1, transition: animationStarted ? {duration: 0.25, delay: 2.75} : {duration: 0.25}}}
           >
             <img src={ViewIcon} onLoad={onImageLoad} />
+          </motion.div>}
+          {(factoryEvent?.claimed || animationStarted) && <motion.div
+            key="factoryCollectiblesButton"
+            className={`factoryButton factoryCollectiblesButton ${(!factoryCollectibleAvailable && !animationStarted) && "unavailable"}`}
+            onClick={() => setCardDraw("factory")}
+            initial={{opacity: 0}}
+            animate={{opacity: 1, transition: animationStarted ? {duration: 0.25, delay: 2.75} : {duration: 0.25}}}
+          >
+            <img src={CollectiblesIcon} onLoad={onImageLoad} />
           </motion.div>}
         </AnimatePresence>
         {!factoryEvent?.claimed && <div className="factoryPartsCutoff">
@@ -169,10 +190,7 @@ const Factory = (props) => {
                       <img
                         key={found ? "found" : "needed"}
                         src={found ? Found : Needed}
-                        onLoad={() => {
-                          onImageLoad();
-                          onStatusImageLoad(index, found);
-                        }}
+                        onLoad={onImageLoad}
                       />
                     </div>
                   </>

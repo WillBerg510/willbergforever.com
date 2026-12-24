@@ -37,6 +37,14 @@ const collectiblesAPI = {
     return await API.get(`/collectibles/races`);
   },
 
+  drawFactoryCollectibles: async () => {
+    return await API.patch(`/collectibles/factory`);
+  },
+
+  getFactoryCollectibleStatus: async () => {
+    return await API.get(`/collectibles/factory`);
+  },
+
   tradeCollectible: async (collectibleId) => {
     return await API.patch(`/collectibles/trade`, {collectibleId});
   },

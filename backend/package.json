@@ -16,7 +16,8 @@
     "mongodb": "^7.0.0",
     "mongoose": "^9.1.5",
     "path": "^0.12.7",
-    "sharp": "^0.34.5"
+    "resend": "^6.51.2",
+    "sharp": "^0.35.6"
   },
   "overrides": {
     "@aws-sdk/xml-builder": {

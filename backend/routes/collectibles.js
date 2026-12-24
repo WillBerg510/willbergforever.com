@@ -3,6 +3,7 @@ const router = express.Router();
 const Collectible = require("../models/Collectible.js");
 const User = require("../models/User.js");
 const Race = require("../models/Race.js");
+const FactoryEvent = require("../models/FactoryEvent.js");
 const auth = require("../utils/auth.js");
 const jwt = require('jsonwebtoken');
 const refreshRaces = require("../utils/refreshRaces.js");
@@ -181,6 +182,22 @@ router.get("/races", refreshRaces, async (req, res) => {
   }
 });
 
+// Get status of whether factory collectible card is available
+router.get("/factory", async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const user = await User.findOne({userId: decoded.user});
+    const factoryEvent = await FactoryEvent.findOne().sort({date: -1});
+    return res.status(200).json(
+      (!user.lastFactoryClaim || user.lastFactoryClaim != factoryEvent._id) && factoryEvent.claimed.includes(decoded.user)
+    );
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
 const drawCard = async () => {
   const rarityNumber = Math.floor(Math.random() * 100);
   const rarity = rarityNumber < 1 ? 3 : rarityNumber < 10 ? 2 : 1;
@@ -243,9 +260,7 @@ router.patch("/races", refreshRaces, async (req, res) => {
       {userId: decoded.user},
       {
         $inc: {[`collectibles.${collectible._id}`]: 1},
-        $set: {
-          lastRacesClaim: today,
-        },
+        $set: {lastRacesClaim: today},
       },
       {upsert: true},
     );
@@ -256,19 +271,39 @@ router.patch("/races", refreshRaces, async (req, res) => {
   }
 });
 
-// Draw a random collectible card
-router.patch("/draw", async (req, res) => {
+// Draw factory event collectible cards
+router.patch("/factory", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
     if (!user_token) return res.status(500).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
-    const collectible = drawCard();
-    await User.findOneAndUpdate(
-      {userId: decoded.user},
-      {$inc: {[`collectibles.${collectible._id}`]: 1}},
-      {upsert: true},
-    );
-    res.status(200).json({collectible});
+    const user = await User.findOne({userId: decoded.user});
+    const factoryEvent = await FactoryEvent.findOne().sort({date: -1});
+    if (!factoryEvent.claimed.includes(decoded.user)) {
+      return res.status(500).json({error: "User has not completed this factory event"});
+    }
+    if (user.lastFactoryClaim && user.lastFactoryClaim == factoryEvent._id) {
+      return res.status(500).json({error: "Collectibles already claimed for this factory event"});
+    }
+    const collectibles = [];
+    for (let i = 0; i < 3; i++) {
+      const collectible = await drawCard(decoded.user);
+      collectible.totalInRarity = await Collectible.countDocuments({
+        rarity: collectible.rarity,
+      });
+      collectibles.push(collectible);
+    }
+    for (const collectible of collectibles) {
+      await User.findOneAndUpdate(
+        {userId: decoded.user},
+        {
+          $inc: {[`collectibles.${collectible._id}`]: 1},
+          $set: {lastFactoryClaim: factoryEvent._id},
+        },
+        {upsert: true},
+      );
+    }
+    res.status(200).json({collectibles});
   } catch (err) {
     res.status(500).json({error: err.message});
   }

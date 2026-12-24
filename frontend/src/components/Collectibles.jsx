@@ -8,13 +8,13 @@ import CollectibleCard from "./CollectibleCard.jsx";
 import ArrowIcon from '../assets/Play.svg';
 
 const Collectibles = (props) => {
-  const { userRefresh, setSelectedCollectible } = props;
+  const { userRefresh, setSelectedCollectible, setAccountMode, signedIn, signOut } = props;
   const [raritiesOpen, setRaritiesOpen] = useState(collectibleRarities.map(rarity => false));
   const [hasTopFade, setHasTopFade] = useState(false);
   const [hasBottomFade, setHasBottomFade] = useState(false);
   const collectiblesRef = useRef(null);
 
-  const { data: collectibles } = useQuery({
+  const { data: collectibles, isFetchedAfterMount } = useQuery({
     queryKey: ["collectibles"],
     refetchOnMount: 'always',
     queryFn: () => collectiblesAPI.getOwnedCollectibles().then(res => {
@@ -69,6 +69,7 @@ const Collectibles = (props) => {
       initial={{ opacity: 0 }}
 			animate={{ opacity: 1, transition: { duration: 0.25, ease: "easeInOut", delay: 0.15 } }}
 			exit={{ opacity: 0, transition: { duration: 0.2, ease: "easeInOut" } }}
+      style={{display: collectibles && isFetchedAfterMount ? "flex" : "none"}}
     >
 			<div className="collectibles" ref={collectiblesRef}>
       <h1 className="collectiblesTitle">COLLECTIBLES</h1>
@@ -93,11 +94,19 @@ const Collectibles = (props) => {
         </div>)
       }
       <div className="accountBlurb">
-        <p className="accountBlurbText">Want to save your progress?</p>
-        <div className="accountBlurbRight">
-          <button className="accountBlurbButton">CREATE ACCOUNT</button>
-          <button className="accountBlurbButton">SIGN IN</button>
-        </div>
+        {!signedIn ? <>
+          <p className="accountBlurbText">Want to save your progress?</p>
+          <div className="accountBlurbRight">
+            <button className="accountBlurbButton" onClick={() => setAccountMode("creation")}>CREATE ACCOUNT</button>
+            <button className="accountBlurbButton" onClick={() => setAccountMode("signin")}>SIGN IN</button>
+          </div>
+        </> : <>
+          <div className="accountBlurbLeft">
+            <p className="accountBlurbText">Signed in with</p>
+            <p className="accountBlurbText">{signedIn}</p>
+          </div>
+          <button className="accountBlurbButton" onClick={signOut}>SIGN OUT</button>
+        </>}
       </div>
       </div>
     </motion.div>

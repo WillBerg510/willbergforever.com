@@ -1,7 +1,7 @@
 import '../stylesheets/App.css'
 import '../stylesheets/fonts.css'
-import { useState, useEffect } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, useEffect, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import adminAPI from "../api/AdminAPI.js";
@@ -25,6 +25,7 @@ import WillBergLogo from '../assets/WillBergLogo.png';
 import Collectibles from '../components/Collectibles.jsx';
 import CollectibleInfo from '../components/CollectibleInfo.jsx';
 import CardDraw from '../components/CardDraw.jsx';
+import Account from '../components/Account.jsx';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -58,6 +59,10 @@ function App() {
   const [playerReturningFromMiniplayer, setPlayerReturningFromMiniplayer] = useState(false);
   const [playerIndex, setPlayerIndex] = useState(1);
   const [cardDraw, setCardDraw] = useState(null);
+  const [accountMode, setAccountMode] = useState(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const signedInRef = useRef(false);
+  const checkIntervalRef = useRef(null);
   const client = useQueryClient();
   const navigate = useNavigate();
 
@@ -96,6 +101,8 @@ function App() {
     onSuccess: (res) => {
       if (!res.data) {
         getUser();
+      } else {
+        checkIsVerified();
       }
     }
   });
@@ -109,6 +116,15 @@ function App() {
   const { mutate: signOut } = useMutation({
     mutationFn: adminAPI.signOut,
     onSuccess: () => setIsAdmin(false),
+  });
+
+  const { mutate: checkIsVerified } = useMutation({
+    mutationFn: () => userAPI.isVerified().then(res => {
+      if (res?.data) {
+        signedInRef.current = true;
+        setSignedIn(res.data);
+      }
+    })
   });
 
   const { data: groupProjects, isPending: gettingProjects, mutate: getGroupProjects } = useMutation({
@@ -261,6 +277,20 @@ function App() {
     });
   };
 
+  const accountWindowClick = (e) => {
+    if (e.target == e.currentTarget) setAccountMode(null);
+  };
+
+  const { mutate: userSignOut } = useMutation({
+    mutationFn: userAPI.signOut,
+    onSuccess: () => {
+      userVerify();
+      setSignedIn(false);
+      signedInRef.current = false;
+      setMenu("Map");
+    },
+  });
+
   return (
     <div id="app">
       <div
@@ -313,7 +343,7 @@ function App() {
       </AnimatePresence>
       <AnimatePresence>
         {(menu == "Collectibles") &&
-          <Collectibles userRefresh={userRefresh} setSelectedCollectible={setSelectedCollectible} />
+          <Collectibles userRefresh={userRefresh} setSelectedCollectible={setSelectedCollectible} setAccountMode={setAccountMode} signedIn={signedIn} signOut={userSignOut} />
         }
       </AnimatePresence>
       {openPlayer && <div
@@ -337,7 +367,7 @@ function App() {
         <DailyRaces closeWindows={closeWindows} getRace={getRace} userRefresh={userRefresh} setCardDraw={setCardDraw} />
       </div>}
       {(openMiscWindow == "factory" && !cardDraw) && <div className="windowOnTop" onClick={closeWindows}>
-        <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} userRefresh={userRefresh} />
+        <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} userRefresh={userRefresh} setCardDraw={setCardDraw} />
       </div>}
       {(initialLoad > 0 && beginLoad) && <>
         <Player project_id="6a5d8bec5882a9c7eed13cba" loader={true} userRefresh={userRefresh} />
@@ -366,6 +396,9 @@ function App() {
       </div>}
       {cardDraw && <div className="windowOnTop" onClick={() => setCardDraw(null)}>
         <CardDraw type={cardDraw} closeWindows={() => setCardDraw(null)} onTradeSuccess={onTradeSuccess} />
+      </div>}
+      {accountMode && <div className="windowOnTop" onMouseDown={accountWindowClick}>
+        <Account mode={accountMode} onClose={() => setAccountMode(null)} signedIn={signedIn} signedInRef={signedInRef} checkIsVerified={checkIsVerified} checkIntervalRef={checkIntervalRef} userRefresh={userRefresh} setMenu={setMenu} />
       </div>}
       <AnimatePresence>
         {!listMode && <motion.div

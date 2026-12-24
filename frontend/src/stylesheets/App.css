@@ -104,6 +104,11 @@ textarea {
   color: white;
 }
 
+.verifyText {
+  font-family: wbf3;
+  font-size: 1.9em;
+}
+
 @media (max-width: 800px) {
   .returnButton {
     display: block;

@@ -63,10 +63,10 @@ const DailyRaces = (props) => {
   });
 
   const { data: racesCollectibleAvailable, isFetchedAfterMount } = useQuery({
-      queryKey: ["racesCollectibleAvailable"],
-      refetchOnMount: 'always',
-      queryFn: () => collectiblesAPI.getRacesCollectibleStatus().then(res => res?.data),
-    });
+    queryKey: ["racesCollectibleAvailable"],
+    refetchOnMount: 'always',
+    queryFn: () => collectiblesAPI.getRacesCollectibleStatus().then(res => res?.data),
+  });
 
   useEffect(() => {
     if (!animationLoaded || !races || !isFetchedAfterMount || imagesLoaded < 5) return;

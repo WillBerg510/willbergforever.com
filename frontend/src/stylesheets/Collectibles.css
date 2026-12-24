@@ -12,7 +12,7 @@
   left: 0;
   right: 0.7em;
   height: 2em;
-  z-index: 1;
+  z-index: 8;
   pointer-events: none;
   opacity: 0;
   transition: opacity 0.2s ease-out;
@@ -193,20 +193,12 @@
 }
 
 .collectible.drawing {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
   overflow: hidden;
   will-change: transform, filter, opacity;
   animation:
-    collectibleBrightness 0.8s linear both,
-    collectibleDrawScale 1s cubic-bezier(0.2, 0.8, 0.3, 1) both,
-    collectibleRarityGlow 0.9s ease-in-out 0.9s forwards;
-}
-
-.collectible.drawing:hover {
-  transform: translate(-50%, -50%);
+    collectibleBrightness 0.8s linear var(--animation-delay) both,
+    collectibleDrawScale 1s cubic-bezier(0.2, 0.8, 0.3, 1) var(--animation-delay) both,
+    collectibleRarityGlow 0.9s ease-in-out calc(0.9s + var(--animation-delay)) forwards;
 }
 
 .collectible.drawing .collectibleDrawVeil {
@@ -220,7 +212,7 @@
   z-index: 5;
   background-color: white;
   will-change: transform;
-  animation: collectibleReveal 0.8s ease-in-out 0.6s both;
+  animation: collectibleReveal 0.8s ease-in-out calc(0.6s + var(--animation-delay)) both;
 }
 
 @keyframes collectibleBrightness {
@@ -228,8 +220,12 @@
     opacity: 0;
     filter: brightness(0);
   }
+  25% {
+    opacity: 0.5;
+    filter: brightness(0)
+  }
   50% {
-    filter: brightness(0);
+    filter: brightness(0.333);
     opacity: 1;
   }
   100% {
@@ -240,15 +236,15 @@
 @keyframes collectibleDrawScale {
   0% {
     animation-timing-function: ease-in-out;
-    transform: translate(-50%, -50%) scale(0.7);
+    transform: scale(0.8);
   }
   40% {
     animation-timing-function: ease-in-out;
-    transform: translate(-50%, -50%) scale(1.2);
+    transform: scale(1.2);
   }
   100% {
     animation-timing-function: ease-in-out;
-    transform: translate(-50%, -50%) scale(1.1);
+    transform: scale(1.1);
   }
 }
 
@@ -449,9 +445,20 @@
   transform: scale(110%);
 }
 
-.accountBlurbRight {
+.accountBlurbRight, .accountBlurbLeft {
   display: flex;
   flex-direction: column;
+}
+
+.accountBlurbLeft {
+  margin-block: 0.75em;
+}
+
+.accountBlurbLeft .accountBlurbText {
+  line-height: 0.3em;
+  font-size: 1.25em;
+  text-align: left;
+  width: auto;
 }
 
 .collectibleInfo {
@@ -590,6 +597,15 @@
   paint-order: stroke fill;
   margin: 0;
   animation: fadeIn 0.25s ease-in-out;
+}
+
+.cardDrawGrid {
+  display: flex;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  gap: 3.5em;
 }
 
 .closeCardDraw {

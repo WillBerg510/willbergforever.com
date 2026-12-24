@@ -9,6 +9,16 @@ const user = new mongoose.Schema({
     required: true,
     default: false,
   },
+  verificationToken: {
+    type: String,
+  },
+  signInVerified: {
+    type: Boolean,
+    default: false,
+  },
+  requestingUserId: {
+    type: String,
+  },
   userId: {
     type: String,
     required: true,
@@ -28,7 +38,7 @@ const user = new mongoose.Schema({
   lastRacesClaim: {
     type: Date,
   },
-  lastFactoryEventClaim: {
+  lastFactoryClaim: {
     type: String,
   }
 });
