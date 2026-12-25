@@ -1,16 +1,24 @@
 import '../stylesheets/Account.css';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import { motion, AnimatePresence } from 'motion/react';
 import userAPI from '../api/UserAPI';
 
 const Account = (props) => {
-  const { mode, onClose, signedIn, signedInRef, checkIsVerified, checkIntervalRef, userRefresh, setMenu } = props;
+  const { mode, onClose, signedIn, signedInRef, checkIsVerified, checkIntervalRef, userRefresh, setMenu, setCardDraw } = props;
   const [email, setEmail] = useState("");
 
   const changeEmail = (e) => {
     setEmail(e.target.value);
   }
+
+  useEffect(() => {
+    return () => {
+      setTimeout(() => {
+        if (mode == "creation" && signedInRef.current) setCardDraw("account");
+      }, 500);
+    }
+  }, []);
 
   const { mutate: attemptSignIn } = useMutation({
     mutationFn: () => userAPI.signIn(),

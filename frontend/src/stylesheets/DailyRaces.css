@@ -179,6 +179,7 @@
 .racesCollectibleClaim {
   position: absolute;
   transform: translateY(-50%);
+  transform-origin: center;
   top: 50%;
   right: calc(0% - 11.5em);
   z-index: 2;
@@ -195,6 +196,7 @@
   background-color: #16c2dc;
   pointer-events: auto;
   transition: background-color 0.15s ease-in-out;
+  animation: racesRewardPulse 1.5s ease-in-out infinite;
 }
 
 .racesCollectibleClaim.available:hover {

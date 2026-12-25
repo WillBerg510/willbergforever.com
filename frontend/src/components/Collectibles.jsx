@@ -73,7 +73,11 @@ const Collectibles = (props) => {
     >
 			<div className="collectibles" ref={collectiblesRef}>
       <h1 className="collectiblesTitle">COLLECTIBLES</h1>
-      <p className="collectiblesDescription">Collectibles are found by completing daily races, completing factory events, and returning to the site every day. Collectibles are drawn randomly, and you can receive several of the same collectible. Once you've obtained four of the same collectible, the cards can traded in for a random collectible from the next rarity.</p>
+      <p className="collectiblesDescription">
+        Collectibles are found by completing daily races, factory events, and missions, as well as by returning to the site daily.
+        Collectibles are drawn randomly, and you can receive several of the same collectible.
+        Once you've obtained four of the same collectible, the cards can traded in for a random collectible from the next rarity.
+      </p>
       {collectibles && Object.entries(collectibles).map(([rarity, cards], index) =>
         <div className={`collectiblesRarity ${raritiesOpen[index] && "open"}`} onClick={() => toggleRarityOpen(index)} style={{
           '--rarity-color': collectibleRarities[index].color,

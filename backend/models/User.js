@@ -40,6 +40,10 @@ const user = new mongoose.Schema({
   },
   lastFactoryClaim: {
     type: String,
+  },
+  accountRewardClaimed: {
+    type: Boolean,
+    default: false,
   }
 });
 

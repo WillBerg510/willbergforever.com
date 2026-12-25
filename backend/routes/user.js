@@ -153,6 +153,10 @@ router.get("/signin", async (req, res) => {
     res.cookie('user_auth_token', accessToken, cookieOptions({minutes: 15}));
     const refreshToken = jwt.sign({user: user.userId}, process.env.USER_REFRESH_TOKEN_SECRET, {expiresIn: "365d"});
     res.cookie('user_refresh_token', refreshToken, cookieOptions({days: 365}));
+    await User.findOneAndUpdate(
+      {userId: user.userId},
+      {requestingUserId: null, signInVerified: false},
+    );
     res.status(200).json(true);
   } catch (err) {
     res.status(500).json({error: err.message});

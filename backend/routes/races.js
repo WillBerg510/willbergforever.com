@@ -3,7 +3,7 @@ const router = express.Router();
 const Race = require("../models/Race.js");
 const Project = require("../models/Project.js");
 const jwt = require('jsonwebtoken');
-const refreshRaces = require("../utils/refreshRaces.js");
+const { refreshRaces } = require("../utils/refreshEvents.js");
 const crypto = require('crypto');
 
 // Get information for all races
@@ -18,7 +18,6 @@ router.get("/", refreshRaces, async (req, res) => {
         race.userTime = race.times?.[decoded.user] || null;
         race.bestTime = Math.min(...Object.values(race.times));
         race.numUsers = Object.keys(race.times).length;
-        race.found = false;
         delete race.times;
       });
       res.status(200).json({races});

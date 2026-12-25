@@ -4,9 +4,10 @@ const Collectible = require("../models/Collectible.js");
 const User = require("../models/User.js");
 const Race = require("../models/Race.js");
 const FactoryEvent = require("../models/FactoryEvent.js");
+const Mission = require("../models/Mission.js");
 const auth = require("../utils/auth.js");
 const jwt = require('jsonwebtoken');
-const refreshRaces = require("../utils/refreshRaces.js");
+const { refreshRaces, refreshMissions } = require("../utils/refreshEvents.js");
 const { uploadToS3, deleteFromS3 } = require("../utils/s3Client.js");
 const formidable = require('express-formidable');
 
@@ -304,6 +305,59 @@ router.patch("/factory", async (req, res) => {
       );
     }
     res.status(200).json({collectibles});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Draw account creation reward card
+router.patch("/account", async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const user = await User.findOne({userId: decoded.user});
+    if (user.accountRewardClaimed) {
+      return res.status(500).json({error: "User has already claimed account creation reward"});
+    }
+    const collectible = await drawCard(decoded.user);
+    await User.findOneAndUpdate(
+      {userId: decoded.user},
+      {
+        $inc: {[`collectibles.${collectible._id}`]: 1},
+        $set: {accountRewardClaimed: true},
+      }
+    );
+    collectible.totalInRarity = await Collectible.countDocuments({rarity: collectible.rarity});
+    res.status(200).json({collectible});
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
+// Draw mission reward card
+router.patch("/mission/:region", refreshMissions, async (req, res) => {
+  try {
+    const { region } = req.params;
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const mission = await Mission.findOne({region});
+    if (mission.claimed.includes(decoded.user)) {
+      return res.status(500).json({error: "User has already claimed this mission reward"});
+    }
+    const userTime = mission.times?.get(decoded.user);
+    if (userTime == null || userTime < 300) {
+      return res.status(500).json({error: "User has not completed this mission"});
+    }
+    const collectible = await drawCard(decoded.user);
+    await User.findOneAndUpdate(
+      {userId: decoded.user},
+      {$inc: {[`collectibles.${collectible._id}`]: 1}}
+    );
+    await Mission.findOneAndUpdate({region}, {$addToSet: {claimed: decoded.user}});
+    collectible.totalInRarity = await Collectible.countDocuments({rarity: collectible.rarity});
+    res.status(200).json({collectible});
   } catch (err) {
     res.status(500).json({error: err.message});
   }

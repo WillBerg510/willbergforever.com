@@ -41,6 +41,14 @@ const collectiblesAPI = {
     return await API.patch(`/collectibles/factory`);
   },
 
+  drawAccountCollectible: async () => {
+    return await API.patch(`/collectibles/account`);
+  },
+
+  drawMissionCollectible: async (region) => {
+    return await API.patch(`/collectibles/mission/${region}`);
+  },
+
   getFactoryCollectibleStatus: async () => {
     return await API.get(`/collectibles/factory`);
   },

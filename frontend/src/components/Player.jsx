@@ -1,7 +1,8 @@
-import { useQueryClient, useQuery } from '@tanstack/react-query';
+import { useQueryClient, useQuery, useMutation } from '@tanstack/react-query';
 import { useState, useEffect, useRef } from "react";
 import projectsAPI from "../api/ProjectsAPI.js";
 import factoryAPI from "../api/FactoryAPI.js";
+import missionsAPI from "../api/MissionsAPI.js";
 import regions from "../constants/regions.js";
 import "../stylesheets/Player.css";
 import PlayIcon from "../assets/Play.svg";
@@ -13,7 +14,8 @@ import ExitFullscreenIcon from "../assets/Exit Fullscreen.svg";
 import BackIcon from "../assets/Back.svg";
 import CloseIcon from "../assets/Close.svg";
 
-const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, miniplayerEnabled, setMiniplayerEnabled, miniplayerEligible, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, userRefresh, factoryMode, closeWindows }) => {
+const Player = (props) => {
+  const { project_id, miniplayer, setMiniplayer, onMiniplayerReturn, miniplayerEnabled, setMiniplayerEnabled, miniplayerEligible, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, userRefresh, factoryMode, closeWindows } = props;
   const [contentReady, setContentReady] = useState(0);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [position, setPosition] = useState(0);
@@ -28,7 +30,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
   const [miniplayerReturning, setMiniplayerReturning] = useState(false);
   const [playerContentOpenComplete, setPlayerContentOpenComplete] = useState(false);
   const [miniplayerTitleScrolling, setMiniplayerTitleScrolling] = useState(false);
-  const queryClient = useQueryClient();
+  const client = useQueryClient();
 
   const mediaRef = useRef(null);
   const durationRef = useRef(0);
@@ -43,6 +45,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
   const buttonsHoverRef = useRef(false);
   const miniplayerRef = useRef(miniplayer);
   const destructorRef = useRef(() => {});
+  const missionProgressRef = useRef(0);
 
   const { data: project } = useQuery({
     queryKey: [`project-${project_id}`],
@@ -63,6 +66,20 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
       }
       return false;
     },
+  });
+
+  const { mutate: submitMissionProgress } = useMutation({
+    mutationFn: (time) => missionsAPI.submitMissionProgress(project.region.split("-")[0], time, project.missionCode),
+    retry: (count, error) => {
+      if (error.response.status == 500 && count < 1) {
+        userRefresh();
+        return true;
+      }
+      return false;
+    },
+    onSuccess: () => {
+      client.invalidateQueries([`mission-${project.region.split("-")[0]}`]);
+    }
   });
 
   useEffect(() => {
@@ -103,6 +120,9 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.removeEventListener('fullscreenchange', handleFullscreenChange);
+      if (playingRef.current) {
+        submitMissionProgress((performance.now() - missionProgressRef.current) / 1000);
+      }
       if (mediaRef.current) {
         mediaRef.current.pause();
         setPosition(0);
@@ -124,6 +144,17 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
   useEffect(() => {
     playingRef.current = playing;
   }, [playing]);
+
+  useEffect(() => {
+    if (!miniplayer || !playing) return;
+
+    const checkInterval = setInterval(() => {
+      submitMissionProgress((performance.now() - missionProgressRef.current) / 1000);
+      missionProgressRef.current = performance.now();
+    }, 1000);
+
+    return () => clearInterval(checkInterval);
+  }, [miniplayer, playing]);
 
   useEffect(() => {
     positionRef.current = position;
@@ -157,6 +188,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
 
     const handleEnd = () => {
       setPlaying(false);
+      submitMissionProgress((performance.now() - missionProgressRef.current) / 1000);
     };
 
     const handleLoad = () => {
@@ -207,9 +239,11 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
       if (positionRef.current >= durationRef.current) rewind();
       mediaRef.current.play();
       setPlaying(true);
+      missionProgressRef.current = performance.now();
     } else {
       mediaRef.current.pause();
       setPlaying(false);
+      submitMissionProgress((performance.now() - missionProgressRef.current) / 1000);
     }
   };
 
@@ -261,6 +295,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
         rewind();
       } else {
         mediaRef.current.pause();
+        submitMissionProgress((performance.now() - missionProgressRef.current) / 1000);
         setPlaying(false);
       }
     }
@@ -309,6 +344,7 @@ const Player = ({ project_id, miniplayer, setMiniplayer, onMiniplayerReturn, min
   const switchContentType = () => {
     mediaRef.current.pause();
     setPlaying(false);
+    submitMissionProgress((performance.now() - missionProgressRef.current) / 1000);
     setContentReady(0);
     setPlayerContentOpenComplete(false);
     if (contentType == "audio") setContentType("video");

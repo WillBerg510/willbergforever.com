@@ -1,6 +1,7 @@
 import '../stylesheets/Island.css';
 import RegionName from './RegionName.jsx';
 import ProjectIcon from './ProjectIcon.jsx';
+import Mission from './Mission.jsx';
 import { useState, useEffect, useRef } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
@@ -12,7 +13,7 @@ import MainBlur from '../assets/Main Blur.png';
 import { dailyCollectibleLocations } from '../constants/collectibles.js';
 
 const Island = (props) => {
-  const { isDivisionExiting, setIsDivisionExiting, focusRegion, setFocusRegion, focusDivision, setFocusDivision, setOpenProject,
+  const { isDivisionExiting, setIsDivisionExiting, focusRegion, setFocusRegion, focusDivision, setFocusDivision, setOpenProject, userRefresh,
     setOpenMiscWindow, isAdmin, firstOpen, setFirstOpen, listMode, returnButtonClicked, raceMode, raceProjects, checkRaceComplete, setCardDraw } = props;
   const [loadedDivision, setLoadedDivision] = useState(null)
   const [islandVisible, setIslandVisible] = useState(false);
@@ -144,21 +145,24 @@ const Island = (props) => {
         </motion.div>}
       </AnimatePresence>
       <AnimatePresence>
-      {focusRegion &&
-        <motion.div className="regionHeader"
-          initial={{opacity: 0}}
-          animate={{opacity: 1}}
-          exit={{opacity: 0}}
-          transition={{ease: "easeInOut", duration: 0.2}}
-        >
-          {isAdmin && <button className="returnFromRegion refreshButton" onClick={() => getRegionProjects()}>
-            REFRESH
-          </button>}
-          <h2 className="regionHeaderName">{focusRegion.name.toUpperCase()}</h2>
-          <h3 className={`divisionHeaderName ${!focusDivision && "divisionHeaderHidden"}`}>{focusDivision ? focusDivision.name.toUpperCase() : "A"}</h3>
-          {focusRegion && <ProjectIcon key="returnIcon" leaveRegion={leaveRegion} />}
-        </motion.div>
-      }
+        {focusRegion &&
+          <motion.div className="regionHeader"
+            initial={{opacity: 0}}
+            animate={{opacity: 1}}
+            exit={{opacity: 0}}
+            transition={{ease: "easeInOut", duration: 0.2}}
+          >
+            {isAdmin && <button className="returnFromRegion refreshButton" onClick={() => getRegionProjects()}>
+              REFRESH
+            </button>}
+            <h2 className="regionHeaderName">{focusRegion.name.toUpperCase()}</h2>
+            <h3 className={`divisionHeaderName ${!focusDivision && "divisionHeaderHidden"}`}>{focusDivision ? focusDivision.name.toUpperCase() : "A"}</h3>
+            {focusRegion && <ProjectIcon key="returnIcon" leaveRegion={leaveRegion} />}
+          </motion.div>
+        }
+      </AnimatePresence>
+      <AnimatePresence>
+        {(focusRegion && !focusDivision && !raceMode) && <Mission key="mission" region={focusRegion} userRefresh={userRefresh} setCardDraw={setCardDraw} />}
       </AnimatePresence>
       {focusDivision && (focusDivision != loadedDivision) && focusDivision.image &&
         <img src={focusDivision.image} style={{display: "none"}} onLoad={() => {

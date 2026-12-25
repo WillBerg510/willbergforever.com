@@ -41,10 +41,27 @@ const CardDraw = (props) => {
     },
   });
 
+  const { mutate: drawAccountCollectible } = useMutation({
+    mutationFn: () => collectiblesAPI.drawAccountCollectible().then(res => res?.data?.collectible),
+    onSuccess: (res) => {
+      setCollectibles([res]);
+    },
+  });
+
+  const { mutate: drawMissionCollectible } = useMutation({
+    mutationFn: (region) => collectiblesAPI.drawMissionCollectible(region).then(res => res?.data?.collectible),
+    onSuccess: (res) => {
+      setCollectibles([res]);
+    },
+  });
+
+
   useEffect(() => {
     if (type == "daily") drawDailyCollectible();
     else if (type == "races") drawRacesCollectible();
+    else if (type.startsWith("mission-")) drawMissionCollectible(type.split("-")[1]);
     else if (type == "factory") drawFactoryCollectibles();
+    else if (type == "account") drawAccountCollectible();
     else tradeCollectible(type);
     setTimeout(() => {
       setCanClose(true);
@@ -59,7 +76,14 @@ const CardDraw = (props) => {
 
   return (
     <div className="cardDraw" onClick={screenClicked}>
-      <h2 className="cardDrawTitle">{type == "daily" ? "DAILY CARD DRAW" : type == "races" ? "DAILY RACES REWARD" : type == "mission" ? "MISSION REWARD" : type == "factory" ? "FACTORY EVENT REWARD" : "CARD TRADE"}</h2>
+      <h2 className="cardDrawTitle">{
+        type == "daily" ? "DAILY CARD DRAW"
+        : type == "races" ? "DAILY RACES REWARD"
+        : type == "mission" ? "MISSION REWARD"
+        : type == "factory" ? "FACTORY EVENT REWARD"
+        : type == "account" ? "ACCOUNT CREATION REWARD"
+        : "CARD TRADE"}
+      </h2>
       <div className="cardDrawGrid">
         {collectibles?.map((collectible, index) =>
           <CollectibleCard collectible={collectible} totalInRarity={collectible.totalInRarity} showCount={false} drawing={true} drawingIndex={index} />
