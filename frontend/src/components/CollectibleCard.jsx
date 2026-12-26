@@ -1,5 +1,6 @@
 import '../stylesheets/Collectibles.css';
 import { collectibleRarities } from '../constants/collectibles.js';
+import MarbleTexture from '../assets/Marble Texture.jpg';
 
 const CollectibleCard = (props) => {
   const { collectible, totalInRarity, onClick, showCount, unavailableForTrade, drawing, drawingIndex } = props;
@@ -16,6 +17,10 @@ const CollectibleCard = (props) => {
       <p className="collectibleRarity">{collectibleRarities[collectible.rarity - 1].name.toUpperCase()}</p>
       <div className="collectibleArtworkDiv">
         <img className="collectibleArtwork" src={collectible.artwork} />
+        {collectible.rarity == 3 && <div className="collectibleEpicEffectClip">
+          <img className="collectibleEpicEffect" src={collectible.artwork} />
+        </div>}
+        {collectible.rarity > 1 && <img className="collectibleTexture" style={{opacity: (collectible.rarity - 1) * 0.03}} src={MarbleTexture} />}
       </div>
       <p className="collectibleName">{collectible.name?.toUpperCase() || "NOT FOUND"}</p>
       {collectible.sourceProject && <>

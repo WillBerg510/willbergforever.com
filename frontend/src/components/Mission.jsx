@@ -33,8 +33,8 @@ const Mission = (props) => {
     queryKey: [`mission-${region.code}`],
     queryFn: () => missionsAPI.getMission(region.code).then(res => {
       const mission = res?.data?.mission;
-      if (mission.userTime >= 300) {
-        mission.userTime = 300;
+      if (mission.userTime >= 180) {
+        mission.userTime = 180;
         setCompleted(true);
       }
       return mission;
@@ -86,13 +86,14 @@ const Mission = (props) => {
   return (
     <motion.div
       className={`mission ${missionPulseActive && "completed"}`}
-      initial={{opacity: 0, y: "0.75em"}}
-      animate={{opacity: 1, y: 0, transition: {ease: "easeOut", duration: 0.4, delay: 0.15}}}
+      initial={{opacity: 0}}
+      animate={{opacity: 1, transition: {ease: "easeOut", duration: 0.4, delay: 0.25}}}
       exit={{opacity: 0, transition: {ease: "easeInOut", duration: 0.3}}}
       onClick={(mission && !mission.claimed) && onClick}
       onAnimationIteration={() => {
         if (missionClaimed) setMissionPulseActive(false);
       }}
+      style={{display: mission ? "flex" : "none"}}
     >
       <img src={CollectibleIcon} className="missionIcon" />
       <AnimatePresence>
@@ -102,18 +103,19 @@ const Mission = (props) => {
           transition={{duration: 0.25, ease: "easeInOut"}}
           key="missionInfo"
         >
-          <p className="missionHeader">COLLECTIBLE MISSION</p>
           <p className="missionText">
-            PLAY CONTENT FOR 5
+            PLAY CONTENT FOR 3
           </p>
           <p className="missionText">
             MINUTES IN {region.name.toUpperCase()}
           </p>
-          {remainingTime && <p className="missionDeadline">EXPIRES IN {formatRemainingTime(remainingTime)}</p>}
           <div className="missionProgressBar">
-            <div className="missionProgress" style={{width: `calc(${mission.userTime/3}% + 0.2em)`}} />
+            <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.2em)`}} />
           </div>
-          <p className="missionProgressText">{completed ? "DONE! CLICK TO CLAIM" : `${Math.floor(mission.userTime / 60)}:${String(Math.floor(mission.userTime % 60)).padStart(2, "0")}/5:00`}</p>
+          <div className="missionLower">
+            <p className="missionProgressText">{completed ? "DONE! CLICK TO CLAIM" : `${Math.floor(mission.userTime / 60)}:${String(Math.floor(mission.userTime % 60)).padStart(2, "0")}/3:00`}</p>
+            {!completed && remainingTime && <p className="missionDeadline">{formatRemainingTime(remainingTime)} LEFT</p>}
+          </div>
         </motion.div>}
         {mission && <p className={`nextMissionText ${!mission.claimed && "unavailable"}`}>NEXT MISSION IN {formatRemainingTime(remainingTime)}</p>}
       </AnimatePresence>

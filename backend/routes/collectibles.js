@@ -347,7 +347,7 @@ router.patch("/mission/:region", refreshMissions, async (req, res) => {
       return res.status(500).json({error: "User has already claimed this mission reward"});
     }
     const userTime = mission.times?.get(decoded.user);
-    if (userTime == null || userTime < 300) {
+    if (userTime == null || userTime < 180) {
       return res.status(500).json({error: "User has not completed this mission"});
     }
     const collectible = await drawCard(decoded.user);

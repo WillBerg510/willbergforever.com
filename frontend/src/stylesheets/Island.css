@@ -116,7 +116,7 @@
 }
 
 .regionNameTextAlone {
-  font-size: 1.8em;
+  font-size: 1.85em;
 }
 
 .dailyCollectible {
@@ -424,13 +424,16 @@
 
 .mission {
   position: absolute;
-  bottom: 8em;
-  right: 9.25em;
+  bottom: 6.75em;
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+  width: fit-content;
   background-color: white;
   font-family: wbf3;
   font-size: 0.85em;
-  height: 7.75em;
-  min-width: 24em;
+  height: 6.75em;
+  min-width: 21.75em;
   display: flex;
   z-index: 3;
   border-radius: 999px;
@@ -489,7 +492,7 @@
 
 .missionHeader {
   margin: 0;
-  font-size: 0.8em;
+  font-size: 0.85em;
   letter-spacing: 0.03em;
   font-weight: 350;
 }
@@ -499,7 +502,7 @@
   flex-direction: column;
   width: fit-content;
   text-align: left;
-  margin-left: 0.35em;
+  margin-left: 0.5em;
   margin-right: 1.5em;
   line-height: 1.1em;
   interpolate-size: allow-keywords;
@@ -508,17 +511,18 @@
 .missionInfo.unavailable {
   transition: width 0.25s ease-in-out 0.25s;
   pointer-events: none;
-  width: 14.35em;
+  width: 13em;
 }
 
 .missionText {
   margin: 0;
-  font-size: 1.05em;
+  font-size: 1.03em;
   font-weight: 600;
+  letter-spacing: 0.03em;
 }
 
 .missionDeadline {
-  margin: 0.15em 0 0 0;
+  margin: 0.35em 0.5em 0 0;
   letter-spacing: 0.03em;
   font-size: 0.95em;
   font-weight: 350;
@@ -547,14 +551,18 @@
   margin-left: -0.2em;
   height: 100%;
   transform: skewX(-15deg);
-  transition: width 1s linear;
-  transition: background-color 0.15s ease-in-out;
+  transition: width 1s linear, background-color 0.15s ease-in-out;
 }
 
 .missionProgressText {
   margin: 0.3em 0 0 0;
   font-weight: 600;
   letter-spacing: 0.03em;
+}
+
+.missionLower {
+  display: flex;
+  justify-content: space-between;
 }
 
 .missionIcon {
@@ -568,8 +576,9 @@
 
 .nextMissionText {
   position: absolute;
-  font-size: 1.25em;
-  margin: 0 0.1em 0 0;
+  font-size: 1.1em;
+  font-weight: 500;
+  margin: 0 0.4em 0 0;
   width: 13.5em;
   right: 0;
   opacity: 1;

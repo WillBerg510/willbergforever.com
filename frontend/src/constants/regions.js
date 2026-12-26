@@ -43,7 +43,7 @@ const regions = [
     name: "Commute City",
     code: "city",
     position: [47.5, 62],
-    zoom: [2.5, 0, 2],
+    zoom: [2.25, 0, -0.25],
     arrow: [50, "up"],
     color: "#adcaf5",
     icon: CityIcon,
@@ -51,7 +51,7 @@ const regions = [
       {
         name: "Downtown",
         code: "downtown",
-        position: [42.5, 69],
+        position: [42.5, 68.25],
         arrow: [65, "up"],
         image: CityDowntown,
         direction: [-30, 45],
@@ -60,7 +60,7 @@ const regions = [
       {
         name: "Uptown",
         code: "uptown",
-        position: [55.5, 17.5],
+        position: [55, 20],
         arrow: [30, "down"],
         image: CityUptown,
         direction: [30, -45],

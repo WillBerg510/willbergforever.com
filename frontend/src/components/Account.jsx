@@ -5,26 +5,18 @@ import { motion, AnimatePresence } from 'motion/react';
 import userAPI from '../api/UserAPI';
 
 const Account = (props) => {
-  const { mode, onClose, signedIn, signedInRef, checkIsVerified, checkIntervalRef, userRefresh, setMenu, setCardDraw } = props;
+  const { mode, onClose, signedIn, signedInRef, checkIsVerified, checkIntervalRef, userRefresh, onMapClick, setCardDraw } = props;
   const [email, setEmail] = useState("");
 
   const changeEmail = (e) => {
     setEmail(e.target.value);
   }
 
-  useEffect(() => {
-    return () => {
-      setTimeout(() => {
-        if (mode == "creation" && signedInRef.current) setCardDraw("account");
-      }, 500);
-    }
-  }, []);
-
   const { mutate: attemptSignIn } = useMutation({
     mutationFn: () => userAPI.signIn(),
     onSuccess: (res) => {
       if (res.data === true) {
-        setMenu("Map");
+        onMapClick();
         checkIsVerified();
       }
     },
@@ -50,6 +42,12 @@ const Account = (props) => {
       checkIntervalRef.current = interval;
     },
   });
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!email || email.length === 0 || isPending || isSuccess) return;
+    submit();
+  };
 
   return (
     <div className="accountWindow" onClick={e => e.stopPropagation()}>
@@ -77,9 +75,10 @@ const Account = (props) => {
         </motion.div>}
       </AnimatePresence>
       <AnimatePresence>
-        <motion.div
+        <motion.form
           animate={{ opacity: (isSuccess || signedIn) ? 0 : 1, pointerEvents: (isSuccess || signedIn) ? "none" : "auto" }}
           transition={{ duration: 0.25, ease: "easeInOut" }}
+          onSubmit={handleSubmit}
           className="accountForm"
         >
           <h1 className="accountTitle">{mode == "creation" ? "CREATE ACCOUNT" : "SIGN IN"}</h1>
@@ -94,8 +93,14 @@ const Account = (props) => {
           {submitError && <p className="accountError" role="alert">
             {submitError.response?.data?.error || submitError.message || "Unable to send verification email. Please try again."}
           </p>}
-          <button className={`accountSubmitButton ${(!email || email.length == 0 || isPending || isSuccess) && "unavailable"}`} onClick={submit}>SUBMIT</button>
-        </motion.div>
+          <button
+            type="submit"
+            disabled={!email || email.length === 0 || isPending || isSuccess}
+            className={`accountSubmitButton ${(!email || email.length === 0 || isPending || isSuccess) ? "unavailable" : ""}`}
+          >
+            SUBMIT
+          </button>
+        </motion.form>
       </AnimatePresence>
     </div>
   );

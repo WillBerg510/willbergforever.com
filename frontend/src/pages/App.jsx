@@ -287,7 +287,7 @@ function App() {
       userVerify();
       setSignedIn(false);
       signedInRef.current = false;
-      setMenu("Map");
+      onMapClick();
     },
   });
 
@@ -398,7 +398,7 @@ function App() {
         <CardDraw type={cardDraw} closeWindows={() => setCardDraw(null)} onTradeSuccess={onTradeSuccess} />
       </div>}
       {accountMode && <div className="windowOnTop" onMouseDown={accountWindowClick}>
-        <Account mode={accountMode} onClose={() => setAccountMode(null)} signedIn={signedIn} signedInRef={signedInRef} checkIsVerified={checkIsVerified} checkIntervalRef={checkIntervalRef} userRefresh={userRefresh} setMenu={setMenu} setCardDraw={setCardDraw} />
+        <Account mode={accountMode} onClose={() => setAccountMode(null)} signedIn={signedIn} signedInRef={signedInRef} checkIsVerified={checkIsVerified} checkIntervalRef={checkIntervalRef} userRefresh={userRefresh} onMapClick={onMapClick} setCardDraw={setCardDraw} />
       </div>}
       <AnimatePresence>
         {!listMode && <motion.div

@@ -20,7 +20,7 @@ export const collectibleRarities = [
   },
   {
     name: "Epic",
-    color: "#f8ab58",
+    color: "#ffa768",
     chance: "1% Chance To Draw",
   }
 ];

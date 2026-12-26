@@ -697,7 +697,6 @@ video {
 }
 
 .playerTitleTrackScrolling {
-  will-change: transform;
   animation: miniplayerTitleScroll 14s linear infinite 0.75s,
   miniplayerTitleTrack 0s 0.75s;
 }
