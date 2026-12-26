@@ -90,6 +90,7 @@ textarea {
   padding: 0.3em 4em;
   font-weight: 500;
   bottom: 4vh;
+  z-index: 2;
   opacity: 0;
   box-shadow: 0.1em 0.1em 0.2em rgba(0, 0, 0, 0.5);
   transition: transform 0.15s ease-in-out,
@@ -101,6 +102,11 @@ textarea {
   transform: scale(110%);
   background-color: black;
   color: white;
+}
+
+.verifyText {
+  font-family: wbf3;
+  font-size: 1.9em;
 }
 
 @media (max-width: 800px) {

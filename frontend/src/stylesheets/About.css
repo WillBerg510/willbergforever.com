@@ -1,7 +1,8 @@
 .aboutFrame {
-  position: relative;
+  position: absolute;
   width: min(95vw, 110vh);
   height: 85vh;
+  z-index: 2;
 }
 
 .about {

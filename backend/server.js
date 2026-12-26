@@ -3,14 +3,16 @@ const mongoose = require('mongoose');
 const cors = require('cors');
 const cookieparser = require('cookie-parser');
 
+require("dotenv").config();
+
 const updatesRouter = require("./routes/updates.js");
 const adminRouter = require("./routes/admin.js");
 const userRouter = require("./routes/user.js");
 const projectsRouter = require("./routes/projects.js");
 const racesRouter = require("./routes/races.js");
+const missionsRouter = require("./routes/missions.js");
 const factoryRouter = require("./routes/factory.js");
-
-require("dotenv").config();
+const collectiblesRouter = require("./routes/collectibles.js");
 
 const PORT = process.env.PORT || 5050;
 const app = express();
@@ -55,7 +57,9 @@ app.use('/admin', adminRouter);
 app.use('/user', userRouter);
 app.use('/projects', projectsRouter);
 app.use('/races', racesRouter);
+app.use('/missions', missionsRouter);
 app.use('/factory', factoryRouter);
+app.use('/collectibles', collectiblesRouter);
 
 app.listen(PORT, () => {
   console.log(`Server listening on port ${PORT}`);

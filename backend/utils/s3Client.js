@@ -33,7 +33,7 @@ const uploadToS3 = async (file, key) => {
     let contentType;
     let fileName;
 
-    if (fileType && fileType.mime.startsWith('image/') && (!key.startsWith("content") || (await heightOfImage(file) >= 2160))) {
+    if (fileType && fileType.mime.startsWith('image/') && ((!key.startsWith("content") && !key.startsWith("artwork")) || (await heightOfImage(file) >= 2160))) {
       const image = sharp(file.path);
 
       body = await image

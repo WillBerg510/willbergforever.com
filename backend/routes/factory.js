@@ -192,7 +192,7 @@ router.patch("/:id", auth, formidable({
       }
     }
     if (locations != undefined) factoryEvent.locations = JSON.parse(locations);
-    if (content != undefined) factoryEvent.content = JSON.parse(content);
+    if (content != undefined) factoryEvent.content = JSON.parse(content).filter(item => item != null);
     if (contentType != undefined) factoryEvent.contentType = contentType;
     if (contentNames != undefined) factoryEvent.contentNames = JSON.parse(contentNames);
     if (active != undefined) factoryEvent.active = active !== "false";

@@ -1,7 +1,7 @@
 import '../stylesheets/App.css'
 import '../stylesheets/fonts.css'
-import { useState, useEffect } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useState, useEffect, useRef } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion } from 'motion/react';
 import { useNavigate } from 'react-router-dom';
 import adminAPI from "../api/AdminAPI.js";
@@ -22,12 +22,17 @@ import RightSideMenu from '../components/RightSideMenu.jsx';
 import About from '../components/About.jsx';
 import imagesToLoad from '../constants/imagesToLoad.js';
 import WillBergLogo from '../assets/WillBergLogo.png';
+import Collectibles from '../components/Collectibles.jsx';
+import CollectibleInfo from '../components/CollectibleInfo.jsx';
+import CardDraw from '../components/CardDraw.jsx';
+import Account from '../components/Account.jsx';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
   const [allUpdatesOpen, setAllUpdatesOpen] = useState(false);
   const [openProject, setOpenProject] = useState(null);
   const [openPlayer, setOpenPlayer] = useState(null);
+  const [selectedCollectible, setSelectedCollectible] = useState(null);
   const [factoryMode, setFactoryMode] = useState(false);
   const [openMiscWindow, setOpenMiscWindow] = useState(null);
   const [initialLoad, setInitialLoad] = useState(imagesToLoad.length);
@@ -53,6 +58,11 @@ function App() {
   const [miniplayerEligible, setMiniplayerEligible] = useState(false);
   const [playerReturningFromMiniplayer, setPlayerReturningFromMiniplayer] = useState(false);
   const [playerIndex, setPlayerIndex] = useState(1);
+  const [cardDraw, setCardDraw] = useState(null);
+  const [accountMode, setAccountMode] = useState(null);
+  const [signedIn, setSignedIn] = useState(false);
+  const signedInRef = useRef(false);
+  const checkIntervalRef = useRef(null);
   const client = useQueryClient();
   const navigate = useNavigate();
 
@@ -91,6 +101,8 @@ function App() {
     onSuccess: (res) => {
       if (!res.data) {
         getUser();
+      } else {
+        checkIsVerified();
       }
     }
   });
@@ -104,6 +116,15 @@ function App() {
   const { mutate: signOut } = useMutation({
     mutationFn: adminAPI.signOut,
     onSuccess: () => setIsAdmin(false),
+  });
+
+  const { mutate: checkIsVerified } = useMutation({
+    mutationFn: () => userAPI.isVerified().then(res => {
+      if (res?.data) {
+        signedInRef.current = true;
+        setSignedIn(res.data);
+      }
+    })
   });
 
   const { data: groupProjects, isPending: gettingProjects, mutate: getGroupProjects } = useMutation({
@@ -244,6 +265,32 @@ function App() {
     }, 500);
   }, [mainHeadingReady]);
 
+  const onTradeSuccess = () => {
+    setSelectedCollectible(previous => {
+      return {
+        ...previous,
+        collectible: {
+          ...previous.collectible,
+          count: previous.collectible.count - 4,
+        },
+      };
+    });
+  };
+
+  const accountWindowClick = (e) => {
+    if (e.target == e.currentTarget) setAccountMode(null);
+  };
+
+  const { mutate: userSignOut } = useMutation({
+    mutationFn: userAPI.signOut,
+    onSuccess: () => {
+      userVerify();
+      setSignedIn(false);
+      signedInRef.current = false;
+      onMapClick();
+    },
+  });
+
   return (
     <div id="app">
       <div
@@ -280,7 +327,7 @@ function App() {
         </div>
       }
       <AnimatePresence>
-        {(menu != "Map" && menu != "More Groups" && menu != "About") &&
+        {(menu != "Map" && menu != "More Groups" && menu != "About" && menu != "Collectibles") &&
           <GroupList group={menu} groupProjects={groupProjects} setOpenProject={setOpenProject} setOpenPlayer={setOpenPlayer} setMiniplayer={setMiniplayer} getGroupProjects={getGroupProjects} setMenu={setMenu} setPlayerIndex={setPlayerIndex} />
         }
       </AnimatePresence>
@@ -292,6 +339,11 @@ function App() {
       <AnimatePresence>
         {(menu == "About") &&
           <About />
+        }
+      </AnimatePresence>
+      <AnimatePresence>
+        {(menu == "Collectibles") &&
+          <Collectibles userRefresh={userRefresh} setSelectedCollectible={setSelectedCollectible} setAccountMode={setAccountMode} signedIn={signedIn} signOut={userSignOut} />
         }
       </AnimatePresence>
       {openPlayer && <div
@@ -311,11 +363,11 @@ function App() {
       {(openMiscWindow == "updates") && <div className="windowOnTop" onClick={closeWindows}>
         <UpdatesBox allUpdatesOpen={true} isAdmin={isAdmin} full={true} toggleSeeMore={toggleSeeMore} userVerifyFailed={userVerifyFailed} userRefresh={userRefresh} closeWindows={closeWindows} />
       </div>}
-      {(openMiscWindow == "races") && <div className="windowOnTop" onClick={closeWindows}>
-        <DailyRaces closeWindows={closeWindows} getRace={getRace} userRefresh={userRefresh} />
+      {(openMiscWindow == "races" && !cardDraw) && <div className="windowOnTop" onClick={closeWindows}>
+        <DailyRaces closeWindows={closeWindows} getRace={getRace} userRefresh={userRefresh} setCardDraw={setCardDraw} />
       </div>}
-      {(openMiscWindow == "factory") && <div className="windowOnTop" onClick={closeWindows}>
-        <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} userRefresh={userRefresh} />
+      {(openMiscWindow == "factory" && !cardDraw) && <div className="windowOnTop" onClick={closeWindows}>
+        <Factory closeWindows={closeWindows} isAdmin={isAdmin} openFactoryPlayer={openFactoryPlayer} userRefresh={userRefresh} setCardDraw={setCardDraw} />
       </div>}
       {(initialLoad > 0 && beginLoad) && <>
         <Player project_id="6a5d8bec5882a9c7eed13cba" loader={true} userRefresh={userRefresh} />
@@ -324,15 +376,30 @@ function App() {
       <AnimatePresence>
         {(initialLoad <= 0 && menu == "Map") &&
           <Island focusRegion={focusRegion} setFocusRegion={setFocusRegion} focusDivision={focusDivision} setFocusDivision={setFocusDivision}
-            isDivisionExiting={isDivisionExiting} setIsDivisionExiting={setIsDivisionExiting} setOpenProject={setOpenProject} isAdmin={isAdmin}
+            isDivisionExiting={isDivisionExiting} setIsDivisionExiting={setIsDivisionExiting} setOpenProject={setOpenProject} isAdmin={isAdmin} userRefresh={userRefresh}
             setOpenMiscWindow={setOpenMiscWindow} firstOpen={firstOpen} setFirstOpen={setFirstOpen} listMode={listMode} returnButtonClicked={returnButtonClicked}
-            mapSelected={mapSelected} raceMode={raceLevel != -1} raceProjects={raceProjects} checkRaceComplete={checkRaceComplete}
+            mapSelected={mapSelected} raceMode={raceLevel != -1} raceProjects={raceProjects} checkRaceComplete={checkRaceComplete} setCardDraw={setCardDraw}
           />
         }
       </AnimatePresence>
-        {(raceLevel != -1) && <div className={`windowOnTop ${raceTime != -1 && (raceResults ? "return" : "hidden")}`} onClick={exitRaceResults}>
-          <RaceBox projects={raceProjects} startTime={raceTime} setStartTime={setRaceTime} raceResults={raceResults} exitRaceResults={exitRaceResults} raceLevel={raceLevel} raceDate={raceDate} />
-        </div>}
+      {(raceLevel != -1) && <div className={`windowOnTop ${raceTime != -1 && (raceResults ? "return" : "hidden")}`} onClick={exitRaceResults}>
+        <RaceBox projects={raceProjects} startTime={raceTime} setStartTime={setRaceTime} raceResults={raceResults} exitRaceResults={exitRaceResults} raceLevel={raceLevel} raceDate={raceDate} />
+      </div>}
+      {(selectedCollectible && !cardDraw) && <div className="windowOnTop" onClick={() => setSelectedCollectible(null)}>
+        <CollectibleInfo
+          collectible={selectedCollectible.collectible}
+          totalInRarity={selectedCollectible.totalInRarity}
+          onClose={() => setSelectedCollectible(null)}
+          isAdmin={isAdmin}
+          setCardDraw={setCardDraw}
+        />
+      </div>}
+      {cardDraw && <div className="windowOnTop" onClick={() => setCardDraw(null)}>
+        <CardDraw type={cardDraw} closeWindows={() => setCardDraw(null)} onTradeSuccess={onTradeSuccess} />
+      </div>}
+      {accountMode && <div className="windowOnTop" onMouseDown={accountWindowClick}>
+        <Account mode={accountMode} onClose={() => setAccountMode(null)} signedIn={signedIn} signedInRef={signedInRef} checkIsVerified={checkIsVerified} checkIntervalRef={checkIntervalRef} userRefresh={userRefresh} onMapClick={onMapClick} setCardDraw={setCardDraw} />
+      </div>}
       <AnimatePresence>
         {!listMode && <motion.div
           className="returnButton"

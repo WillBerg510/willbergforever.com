@@ -5,9 +5,11 @@ import adminAPI from "../api/AdminAPI.js";
 import updatesAPI from "../api/UpdatesAPI.js";
 import projectsAPI from "../api/ProjectsAPI.js";
 import factoryAPI from "../api/FactoryAPI.js";
+import collectiblesAPI from "../api/CollectiblesAPI.js";
 import projectGroups from "../constants/projectGroups.js";
 import factoryParts from "../constants/factoryParts.js";
 import regions from "../constants/regions.js";
+import { collectibleExpressions } from "../constants/collectibles.js";
 import "../stylesheets/AdminPanel.css";
 
 const defaultProjectInput = {
@@ -52,27 +54,44 @@ const defaultFactoryFilePreviews = {
   content: [],
 };
 
+const defaultCollectibleInput = {
+  name: "",
+  rarity: "Common",
+  index: "",
+  sourceProject: "",
+  quote: "",
+  birthDate: "",
+  expression: "",
+  artwork: null,
+  removeArtwork: false,
+};
+
 const AdminPanel = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const editProject = searchParams.get("editProject");
   const editFactoryEvent = searchParams.get("editFactoryEvent");
+  const editCollectible = searchParams.get("editCollectible");
   const [updateInput, setUpdateInput] = useState("");
   const [projectInput, setProjectInput] = useState(defaultProjectInput);
   const [projectFilePreviews, setProjectFilePreviews] = useState(defaultProjectFilePreviews);
   const [factoryInput, setFactoryInput] = useState(defaultFactoryInput);
   const [factoryFilePreviews, setFactoryFilePreviews] = useState(defaultFactoryFilePreviews);
+  const [collectibleInput, setCollectibleInput] = useState(defaultCollectibleInput);
+  const [collectibleArtworkPreview, setCollectibleArtworkPreview] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState();
   const projectThumbnailRef = useRef(null);
   const projectContentRef = useRef(null);
   const factoryContentRef = useRef(null);
-  const [postingMode, setPostingMode] = useState(editProject ? "project" : editFactoryEvent ? "factory" : "update");
+  const collectibleArtworkRef = useRef(null);
+  const [postingMode, setPostingMode] = useState(editProject ? "project" : editFactoryEvent ? "factory" : editCollectible ? "collectible" : "update");
 
   useEffect(() => {
     adminVerify();
     if (editProject) getProjectToEdit();
     if (editFactoryEvent) getFactoryEventToEdit();
+    if (editCollectible) getCollectibleToEdit();
   }, []);
 
   const { mutate: getFactoryEventToEdit } = useMutation({
@@ -169,6 +188,40 @@ const AdminPanel = () => {
     onSuccess: () => getFactoryEventToEdit(),
   });
 
+  const { mutate: getCollectibleToEdit, isPending: collectibleLoading, isError: collectibleLoadError } = useMutation({
+    mutationFn: () => collectiblesAPI.getCollectibleInfo(editCollectible),
+    onSuccess: (res) => {
+      const collectible = res.data.collectible;
+      setCollectibleInput({
+        name: collectible.name || "",
+        rarity: collectible.rarity || "Common",
+        index: collectible.index ?? "",
+        sourceProject: collectible.sourceProject || "",
+        quote: collectible.quote || "",
+        birthDate: collectible.birthDate ? new Date(collectible.birthDate).toISOString().slice(0, 10) : "",
+        expression: collectible.expression || "",
+        artwork: null,
+        removeArtwork: false,
+      });
+      setCollectibleArtworkPreview(collectible.artwork || null);
+    },
+  });
+
+  const { mutate: saveCollectible, isSuccess: collectibleSaved, isPending: collectibleSaving, isError: collectibleSaveError } = useMutation({
+    mutationFn: () => editCollectible
+      ? collectiblesAPI.editCollectible(editCollectible, collectibleInput)
+      : collectiblesAPI.postCollectible(collectibleInput),
+    onSuccess: () => {
+      if (editCollectible) {
+        getCollectibleToEdit();
+      } else {
+        setCollectibleInput(defaultCollectibleInput);
+        setCollectibleArtworkPreview(null);
+        if (collectibleArtworkRef.current) collectibleArtworkRef.current.value = null;
+      }
+    },
+  });
+
   // Determine whether the user's admin access token is valid, and then attempt a refresh with the refresh token
   const { mutate: adminVerify } = useMutation({
     mutationFn: () => adminAPI.verify(),
@@ -202,6 +255,22 @@ const AdminPanel = () => {
 
   const changeFactoryInput = (e) => {
     setFactoryInput({...factoryInput, [e.target.name]: e.target.value});
+  }
+
+  const changeCollectibleInput = (e) => {
+    setCollectibleInput({...collectibleInput, [e.target.name]: e.target.value});
+  }
+
+  const onCollectibleArtworkUpload = (e) => {
+    const file = e.target.files[0] || null;
+    setCollectibleInput({...collectibleInput, artwork: file, removeArtwork: false});
+    setCollectibleArtworkPreview(file ? URL.createObjectURL(file) : null);
+  }
+
+  const deleteCollectibleArtwork = () => {
+    setCollectibleInput({...collectibleInput, artwork: null, removeArtwork: true});
+    setCollectibleArtworkPreview(null);
+    if (collectibleArtworkRef.current) collectibleArtworkRef.current.value = null;
   }
 
   const onFactoryArrayChange = (e, index) => {
@@ -413,6 +482,11 @@ const AdminPanel = () => {
     onSuccess: returnHome,
   });
 
+  const { mutate: deleteCollectible, isPending: collectibleDeleteLoading, isError: collectibleDeleteError } = useMutation({
+    mutationFn: () => collectiblesAPI.deleteCollectible(editCollectible),
+    onSuccess: returnHome,
+  });
+
   const deleteClicked = () => {
     if (!confirmDelete) {
       setConfirmDelete(true);
@@ -433,6 +507,16 @@ const AdminPanel = () => {
     else deleteFactoryEvent();
   };
 
+  const deleteCollectibleClicked = () => {
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      setTimeout(() => {
+        setConfirmDelete(false);
+      }, 2000);
+    }
+    else deleteCollectible();
+  };
+
   return (
     <>
       <button onClick={returnHome}>Return to Home Page</button>
@@ -447,6 +531,7 @@ const AdminPanel = () => {
             <button onClick={() => setPostingMode("update")}>Post Update</button>
             <button onClick={() => setPostingMode("factory")}>Post Factory Event</button>
             <button onClick={() => setPostingMode("project")}>Post Project</button>
+            <button onClick={() => setPostingMode("collectible")}>Post Collectible</button>
           </div>
           {postingMode == "update" && <div className="enterUpdate">
             <textarea onChange={changeUpdate} cols="50" rows="5" value={updateInput} />
@@ -701,6 +786,54 @@ const AdminPanel = () => {
             {(projectDeleteError) && <p>Error deleting project</p>}
             <button onClick={editProject ? submitEdit : submitProject}>{editProject ? "Edit" : "Submit"}</button><p />
             {editProject && <button onClick={deleteClicked}>{confirmDelete ? "Confirm" : "Delete Project"}</button>}
+          </div>}
+          {postingMode == "collectible" && <div className="enterProject" style={{height: "500px", overflowY: "scroll"}}>
+            <h2>{editCollectible ? "Update collectible" : "Add collectible"}</h2>
+            {collectibleLoading && <p>Loading collectible...</p>}
+            {collectibleLoadError && <p>Error loading collectible</p>}
+            <p>Name</p>
+            <input name="name" type="text" value={collectibleInput.name} onChange={changeCollectibleInput} />
+            <p>Rarity</p>
+            <select name="rarity" value={collectibleInput.rarity} onChange={changeCollectibleInput}>
+              <option value="1">Common</option>
+              <option value="2">Rare</option>
+              <option value="3">Epic</option>
+            </select>
+            <p>Index</p>
+            <input name="index" type="number" min="0" value={collectibleInput.index} onChange={changeCollectibleInput} />
+            <p>Source Project</p>
+            <input name="sourceProject" type="text" value={collectibleInput.sourceProject} onChange={changeCollectibleInput} />
+            <p>Quote</p>
+            <input name="quote" value={collectibleInput.quote} style={{width: "300px"}} onChange={changeCollectibleInput} />
+            <p>Birth Date</p>
+            <input name="birthDate" type="date" value={collectibleInput.birthDate} onChange={changeCollectibleInput} />
+            <p>Expression</p>
+            <select name="expression" value={collectibleInput.expression} onChange={changeCollectibleInput}>
+              <option value=""></option>
+              {collectibleExpressions.map(expression =>
+                <option key={expression} value={expression}>{expression}</option>
+              )}
+            </select>
+            <p>Artwork</p>
+            {collectibleArtworkPreview && <img height="150" src={collectibleArtworkPreview} alt={`${collectibleInput.name} artwork`} />}
+            <p />
+            {collectibleArtworkPreview && <button onClick={deleteCollectibleArtwork}>Delete Artwork</button>}
+            <p />
+            <label htmlFor="collectibleArtwork" className="fileUpload">Upload Image</label>
+            <input id="collectibleArtwork" type="file" accept="image/*" ref={collectibleArtworkRef} onChange={onCollectibleArtworkUpload} />
+            <p />
+            {collectibleSaving && <p>Saving collectible...</p>}
+            {collectibleSaved && <p>Collectible successfully saved</p>}
+            {collectibleSaveError && <p>Error saving collectible</p>}
+            {collectibleDeleteError && <p>Error deleting collectible</p>}
+            <button onClick={saveCollectible} disabled={collectibleSaving || collectibleLoading}>
+              Submit
+            </button>
+            {editCollectible && (
+              <button onClick={deleteCollectibleClicked} disabled={collectibleDeleteLoading}>
+                {collectibleDeleteLoading ? "Deleting..." : confirmDelete ? "Confirm" : "Delete Collectible"}
+              </button>
+            )}
           </div>}
         </div>
       }

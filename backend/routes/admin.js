@@ -41,15 +41,19 @@ router.post("/refresh", async (req, res) => {
 
 // Admin signout and revoking of refresh token
 router.post("/signout", async (req, res) => {
-  const refreshToken = req.cookies?.refresh_token;
-  if (refreshToken) {
-    res.clearCookie('refresh_token');
+  try {
+    const refreshToken = req.cookies?.refresh_token;
+    if (refreshToken) {
+      res.clearCookie('refresh_token');
+    }
+    const accessToken = req.cookies?.auth_token;
+    if (accessToken) {
+      res.clearCookie('auth_token');
+    }
+    res.status(200).json({message: "Signed out"});
+  } catch (err) {
+    res.status(500).json({error: err.message});
   }
-  const accessToken = req.cookies?.auth_token;
-  if (accessToken) {
-    res.clearCookie('auth_token');
-  }
-  res.status(200).json({message: "Signed out"});
 });
 
 // Verify whether admin access token is valid

@@ -3,11 +3,12 @@ const router = express.Router();
 const Project = require("../models/Project.js");
 const Race = require("../models/Race.js");
 const FactoryEvent = require("../models/FactoryEvent.js");
+const Mission = require("../models/Mission.js");
 const auth = require("../utils/auth.js");
 const { uploadToS3, deleteFromS3 } = require("../utils/s3Client.js");
 const formidable = require('express-formidable');
 const jwt = require('jsonwebtoken');
-const refreshRaces = require("../utils/refreshRaces.js");
+const { refreshRaces, refreshMissions } = require("../utils/refreshEvents.js");
 const crypto = require('crypto');
 
 // Post a new project using FormData which will upload files to the AWS S3 bucket
@@ -188,7 +189,7 @@ router.get("/group/:group", async (req, res) => {
 });
 
 // Get a project's information by its ID
-router.get("/:id", async (req, res) => {
+router.get("/:id", refreshMissions, async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
   const requireUserToken = req.query?.requireUserToken == "true";
   if (!user_token && requireUserToken) res.status(500).json({error: "Missing cookie"});
@@ -225,6 +226,18 @@ router.get("/:id", async (req, res) => {
               project.factoryCode = code;
             }
           }
+          const mission = await Mission.findOne({region: project.region.split("-")[0]});
+          let code = null;
+          if (!mission.codes?.[decoded.user]) {
+            code = crypto.randomUUID();
+            await Mission.findOneAndUpdate(
+              {_id: mission._id},
+              {$set: {[`codes.${decoded.user}`]: code}}
+            );
+          } else {
+            code = factoryEvent.codes[decoded.user];
+          }
+          project.missionCode = code;
         }
         delete project.reactions;
         delete project.awards;
