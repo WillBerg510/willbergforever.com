@@ -19,6 +19,7 @@ const Island = (props) => {
   const [islandVisible, setIslandVisible] = useState(false);
   const [returningToRegion, setReturningToRegion] = useState(false);
   const islandRef = useRef(null);
+  const regionHeaderExiting = useRef(false);
 
   const enterRegion = (region) => {
     if (!region.direction) {
@@ -53,6 +54,7 @@ const Island = (props) => {
   }, [regionProjects]);
 
   const leaveRegion = () => {
+    regionHeaderExiting.current = true;
     if (loadedDivision) setIsDivisionExiting(true);
     setFocusRegion(null);
     setFocusDivision(null);
@@ -92,6 +94,12 @@ const Island = (props) => {
       onAnimationComplete={() => {
         setFirstOpen(false);
         setIslandVisible(true);
+      }}
+      onClickCapture={event => {
+        if (regionHeaderExiting.current) {
+          event.preventDefault();
+          event.stopPropagation();
+        }
       }}
     >
       <motion.div
@@ -167,18 +175,29 @@ const Island = (props) => {
           <img key={`${focusRegion?.name}-image` || "isle-image"} className="islandImage" draggable="false" src={SmileIsle} />
         </motion.div>}
       </AnimatePresence>
-      <AnimatePresence>
+      <AnimatePresence onExitComplete={() => {
+        regionHeaderExiting.current = false;
+      }}>
         {focusRegion &&
           <motion.div className="regionHeader"
             initial={{opacity: 0}}
-            animate={{opacity: 1}}
-            exit={{opacity: 0}}
+            animate={{opacity: 1, pointerEvents: "auto"}}
+            exit={{opacity: 0, pointerEvents: "none"}}
             transition={{ease: "easeInOut", duration: 0.2}}
           >
             {isAdmin && <button className="returnFromRegion refreshButton" onClick={() => getRegionProjects()}>
               REFRESH
             </button>}
-            {focusDivision && <ProjectIcon key="backIcon" backToRegion={backToRegion} />}
+            <AnimatePresence>
+              {focusDivision && <motion.div
+                initial={{opacity: 0}}
+                animate={{opacity: 1, pointerEvents: "auto"}}
+                exit={{opacity: 0, pointerEvents: "none"}}
+                transition={{ease: "easeInOut", duration: 0.2}}
+              >
+                <ProjectIcon key="backIcon" backToRegion={backToRegion} />
+              </motion.div>}
+            </AnimatePresence>
             <h2 className="regionHeaderName">{focusRegion.name.toUpperCase()}</h2>
             <h3 className="divisionHeaderPlaceholder">A</h3>
             <AnimatePresence>
