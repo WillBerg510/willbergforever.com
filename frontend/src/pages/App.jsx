@@ -375,7 +375,7 @@ function App() {
       </>}
       <AnimatePresence>
         {(initialLoad <= 0 && menu == "Map") &&
-          <Island focusRegion={focusRegion} setFocusRegion={setFocusRegion} focusDivision={focusDivision} setFocusDivision={setFocusDivision}
+          <Island focusRegion={focusRegion} setFocusRegion={setFocusRegion} focusDivision={focusDivision} setFocusDivision={setFocusDivision} accountMode={accountMode}
             isDivisionExiting={isDivisionExiting} setIsDivisionExiting={setIsDivisionExiting} setOpenProject={setOpenProject} isAdmin={isAdmin} userRefresh={userRefresh}
             setOpenMiscWindow={setOpenMiscWindow} firstOpen={firstOpen} setFirstOpen={setFirstOpen} listMode={listMode} returnButtonClicked={returnButtonClicked}
             mapSelected={mapSelected} raceMode={raceLevel != -1} raceProjects={raceProjects} checkRaceComplete={checkRaceComplete} setCardDraw={setCardDraw}
@@ -398,7 +398,7 @@ function App() {
         <CardDraw type={cardDraw} closeWindows={() => setCardDraw(null)} onTradeSuccess={onTradeSuccess} />
       </div>}
       {accountMode && <div className="windowOnTop" onMouseDown={accountWindowClick}>
-        <Account mode={accountMode} onClose={() => setAccountMode(null)} signedIn={signedIn} signedInRef={signedInRef} checkIsVerified={checkIsVerified} checkIntervalRef={checkIntervalRef} userRefresh={userRefresh} onMapClick={onMapClick} setCardDraw={setCardDraw} />
+        <Account mode={accountMode} onClose={() => setAccountMode(null)} signedIn={signedIn} signedInRef={signedInRef} checkIsVerified={checkIsVerified} checkIntervalRef={checkIntervalRef} userRefresh={userRefresh} onMapClick={onMapClick} />
       </div>}
       <AnimatePresence>
         {!listMode && <motion.div

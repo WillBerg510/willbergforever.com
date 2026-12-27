@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import userAPI from '../api/UserAPI';
 
 const Account = (props) => {
-  const { mode, onClose, signedIn, signedInRef, checkIsVerified, checkIntervalRef, userRefresh, onMapClick, setCardDraw } = props;
+  const { mode, onClose, signedIn, signedInRef, checkIsVerified, checkIntervalRef, onMapClick } = props;
   const [email, setEmail] = useState("");
 
   const changeEmail = (e) => {

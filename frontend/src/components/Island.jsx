@@ -13,7 +13,7 @@ import MainBlur from '../assets/Main Blur.png';
 import { dailyCollectibleLocations } from '../constants/collectibles.js';
 
 const Island = (props) => {
-  const { isDivisionExiting, setIsDivisionExiting, focusRegion, setFocusRegion, focusDivision, setFocusDivision, setOpenProject, userRefresh,
+  const { isDivisionExiting, setIsDivisionExiting, focusRegion, setFocusRegion, focusDivision, setFocusDivision, setOpenProject, userRefresh, accountMode,
     setOpenMiscWindow, isAdmin, firstOpen, setFirstOpen, listMode, returnButtonClicked, raceMode, raceProjects, checkRaceComplete, setCardDraw } = props;
   const [loadedDivision, setLoadedDivision] = useState(null)
   const [islandVisible, setIslandVisible] = useState(false);
@@ -56,6 +56,18 @@ const Island = (props) => {
     setFocusRegion(null);
     setFocusDivision(null);
   };
+
+  const { mutate: getAccountCollectibleStatus } = useMutation({
+    mutationFn: () => collectiblesAPI.getAccountCollectibleStatus().then(res => {
+      if (res.data) setCardDraw("account");
+    }),
+  });
+
+  useEffect(() => {
+    if (islandVisible && !accountMode) {
+      getAccountCollectibleStatus();
+    }
+  }, [islandVisible]);
 
   return (
     <motion.div
@@ -121,7 +133,7 @@ const Island = (props) => {
         >
           <AnimatePresence>
             {!focusRegion && regions.map(region => (region.holdsProjects || !raceMode) && <RegionName key={region.name} region={region} enterRegion={enterRegion} visible={!focusRegion} raceMode={raceMode} />)}
-            {!focusRegion && dailyCollectible?.available &&
+            {!focusRegion && dailyCollectible?.available && !raceMode &&
               <RegionName
                 key="dailyCollectible"
                 region={{

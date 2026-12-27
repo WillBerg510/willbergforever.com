@@ -183,6 +183,19 @@ router.get("/races", refreshRaces, async (req, res) => {
   }
 });
 
+// Get status of whether account creation reward is available
+router.get("/account", refreshRaces, async (req, res) => {
+  try {
+    const user_token = req.cookies?.user_auth_token;
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
+    const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
+    const user = await User.findOne({userId: decoded.user});
+    return res.status(200).json(!user.accountRewardClaimed && user.verified);
+  } catch (err) {
+    res.status(500).json({error: err.message});
+  }
+});
+
 // Get status of whether factory collectible card is available
 router.get("/factory", async (req, res) => {
   try {
