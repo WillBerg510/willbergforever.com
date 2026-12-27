@@ -19,7 +19,7 @@ const icons = {
 }
 
 const ProjectIcon = (props) => {
-  const { project, setOpenProject, division, setFocusDivision, otherDivision, leaveRegion, raceMode, raceProjects, checkRaceComplete } = props;
+  const { project, setOpenProject, division, setFocusDivision, otherDivision, leaveRegion, backToRegion, raceMode, raceProjects, checkRaceComplete } = props;
   const [hovered, setHovered] = useState(false);
   const [exitText, setExitText] = useState("");
   const [feedback, setFeedback] = useState(null);
@@ -51,7 +51,8 @@ const ProjectIcon = (props) => {
   return (
     <div className="projectIconFull" style={{
       position: "absolute",
-      left: project ? `${project.position[0]}%` : division ? `${division.exit[0]}%` : "calc(100% + 2em)",
+      left: project ? `${project.position[0]}%` : division ? `${division.exit[0]}%` : leaveRegion ? "calc(100% + 2em)" : null,
+      right: backToRegion ? `calc(100% + 4.75em)` : null,
       top: project ? `${project.position[1]}%` : division ? `${division.exit[1]}%` : "50%",
       '--glide-delay': `${((division || project) && !raceMode) ? Math.random() * 0.25 + 0.1 : 0.1}s`,
       zIndex: hovered ? 3 : 2,
@@ -76,7 +77,7 @@ const ProjectIcon = (props) => {
         <p className={`exitText ${hovered ? "exitTextHover" : ""}`}>TO {exitText}</p>
         <p className={`exitText exitTextOriginal`}>TO {exitText}</p>
       </div>}
-      {(!project && !division) && <div
+      {(!project && !division && leaveRegion) && <div
         className="returnIconFull"
         onClick={leaveRegion}
         onMouseEnter={() => setHovered(true)}
@@ -84,6 +85,15 @@ const ProjectIcon = (props) => {
       >
         <img className={`returnIcon ${hovered ? "returnIconHover" : ""}`} draggable={false} src={HomeIcon} />
         <p className={`returnText ${hovered ? "returnTextHover" : ""}`}>RETURN TO FULL MAP</p>
+      </div>}
+      {(!project && !division && backToRegion) && <div
+        className="backIconFull"
+        onClick={backToRegion}
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        <img className={`backIcon ${hovered ? "backIconHover" : ""}`} draggable={false} src={ExitArrow} />
+        <p className={`backText ${hovered ? "backTextHover" : ""}`}>BACK TO REGION</p>
       </div>}
       <AnimatePresence>
         {feedback && <motion.div className="projectRaceFeedback"

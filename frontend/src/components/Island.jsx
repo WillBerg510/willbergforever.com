@@ -17,6 +17,7 @@ const Island = (props) => {
     setOpenMiscWindow, isAdmin, firstOpen, setFirstOpen, listMode, returnButtonClicked, raceMode, raceProjects, checkRaceComplete, setCardDraw } = props;
   const [loadedDivision, setLoadedDivision] = useState(null)
   const [islandVisible, setIslandVisible] = useState(false);
+  const [returningToRegion, setReturningToRegion] = useState(false);
   const islandRef = useRef(null);
 
   const enterRegion = (region) => {
@@ -69,6 +70,12 @@ const Island = (props) => {
     }
   }, [islandVisible]);
 
+  const backToRegion = () => {
+    setReturningToRegion(true);
+    if (loadedDivision) setIsDivisionExiting(true);
+    setFocusDivision(null);
+  }
+
   return (
     <motion.div
       ref={islandRef}
@@ -111,9 +118,12 @@ const Island = (props) => {
         {!focusDivision && <motion.div
           key="smileIsle"
           className="smileIsle"
-          initial={{
+          initial={returningToRegion && focusRegion ? {
             opacity: 0,
-          }}
+            scale: focusRegion.zoom[0],
+            x: `${focusRegion.zoom[1] * focusRegion.zoom[0]}%`,
+            y: `${focusRegion.zoom[2] * focusRegion.zoom[0]}%`,
+          } : { opacity: 0 }}
           animate={{
             opacity: 1,
             scale: focusRegion ? focusRegion.zoom[0] : 1,
@@ -126,6 +136,7 @@ const Island = (props) => {
               },
             },
           }}
+          onAnimationComplete={() => setReturningToRegion(false)}
           exit={{
             opacity: 0,
             transition: {ease: "easeInOut", duration: 0.3},
@@ -167,8 +178,20 @@ const Island = (props) => {
             {isAdmin && <button className="returnFromRegion refreshButton" onClick={() => getRegionProjects()}>
               REFRESH
             </button>}
+            {focusDivision && <ProjectIcon key="backIcon" backToRegion={backToRegion} />}
             <h2 className="regionHeaderName">{focusRegion.name.toUpperCase()}</h2>
-            <h3 className={`divisionHeaderName ${!focusDivision && "divisionHeaderHidden"}`}>{focusDivision ? focusDivision.name.toUpperCase() : "A"}</h3>
+            <h3 className="divisionHeaderPlaceholder">A</h3>
+            <AnimatePresence>
+              {focusDivision && <motion.h3
+                className="divisionHeaderName"
+                initial={{opacity: 0}}
+                animate={{opacity: 1}}
+                exit={{opacity: 0}}
+                transition={{duration: 0.15, ease: "easeInOut"}}
+              >
+                {focusDivision.name.toUpperCase()}
+              </motion.h3>}
+            </AnimatePresence>
             {focusRegion && <ProjectIcon key="returnIcon" leaveRegion={leaveRegion} />}
           </motion.div>
         }

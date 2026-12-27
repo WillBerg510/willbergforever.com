@@ -50,7 +50,12 @@
 }
 
 .mainHeading.firstOpen-false {
-  transition: none;
+  transition: scale 0.15s ease-in-out;
+  cursor: pointer;
+}
+
+.mainHeading.firstOpen-false:hover {
+  scale: 110%;
 }
 
 .mainHeadingLoading {

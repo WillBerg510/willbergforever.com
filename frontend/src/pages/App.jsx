@@ -296,6 +296,7 @@ function App() {
       <div
         className={`mainHeading ${initialLoad <= 0 ? "mainHeadingLoaded" : "mainHeadingLoading"} firstOpen-${firstOpen} listMode-${listMode}`}
         style={{display: mainHeadingReady ? "block" : "none"}}
+        onClick={() => !firstOpen ? onMapClick() : null}
       >
         <img src={WillBergLogo} onLoad={() => setMainHeadingReady(true)} />
       </div>
