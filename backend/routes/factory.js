@@ -16,7 +16,7 @@ router.get("/", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
     const requireUserToken = req.query?.requireUserToken == "true";
-    if (!user_token && requireUserToken) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token && requireUserToken) return res.status(401).json({error: "Missing cookie"});
     const factoryEvent = await FactoryEvent.findOne().sort({date: -1}).select(["name", "active", "progresses", "claimed", "parts", "locations"]).lean();
     if (!factoryEvent || !factoryEvent.active) {
       return res.status(200).json({factoryEvent: null});
@@ -111,7 +111,7 @@ router.post("/", auth, formidable({
 // Submit progress for a found project in the current factory event
 router.patch("/submit", async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
-  if (!user_token) res.status(500).json({error: "Missing cookie"});
+  if (!user_token) return res.status(401).json({error: "Missing cookie"});
   else {
     try {
       const {project} = req.body;
@@ -146,7 +146,7 @@ router.patch("/submit", async (req, res) => {
 // Claim the reward from the most recent factory event
 router.patch("/claim", async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
-  if (!user_token) return res.status(500).json({error: "Missing cookie"});
+  if (!user_token) return res.status(401).json({error: "Missing cookie"});
   try {
     const factoryEvent = await FactoryEvent.findOne().sort({date: -1}).select(["progresses"]).lean();
     let complete = true;

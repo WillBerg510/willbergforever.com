@@ -15,7 +15,7 @@ import BackIcon from "../assets/Back.svg";
 import CloseIcon from "../assets/Close.svg";
 
 const Player = (props) => {
-  const { project_id, miniplayer, setMiniplayer, onMiniplayerReturn, miniplayerEnabled, setMiniplayerEnabled, miniplayerEligible, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, userRefresh, factoryMode, closeWindows } = props;
+  const { project_id, miniplayer, setMiniplayer, onMiniplayerReturn, miniplayerEnabled, setMiniplayerEnabled, miniplayerEligible, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, factoryMode, closeWindows } = props;
   const [contentReady, setContentReady] = useState(0);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [position, setPosition] = useState(0);
@@ -59,24 +59,10 @@ const Player = (props) => {
         });
       }
     },
-    retry: (count, error) => {
-      if (error.response.status == 500 && count < 1) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
   });
 
   const { mutate: submitMissionProgress } = useMutation({
     mutationFn: (time) => missionsAPI.submitMissionProgress(project.region.split("-")[0], time, project.missionCode),
-    retry: (count, error) => {
-      if (error.response.status == 500 && count < 1) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
     onSuccess: () => {
       client.invalidateQueries([`mission-${project.region.split("-")[0]}`]);
     }

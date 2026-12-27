@@ -10,7 +10,7 @@ router.get("/region/:region", refreshMissions, async (req, res) => {
   try {
     const { region } = req.params;
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const mission = await Mission.findOne({region}).select(["deadline", "region", "times", "claimed"]).lean();
     mission.userTime = mission.times?.[decoded.user] || null;
@@ -29,7 +29,7 @@ router.patch("/submit/:region", refreshMissions, async (req, res) => {
     const {time} = req.body;
     const {hash} = req.headers;
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const mission = await Mission.findOne({region});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const expectedCode = mission.codes.get(decoded.user);

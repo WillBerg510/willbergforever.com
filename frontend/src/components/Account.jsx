@@ -25,13 +25,11 @@ const Account = (props) => {
   const { mutate: submit, isPending, isSuccess, error: submitError } = useMutation({
     mutationFn: () => {
       if (signedIn) onClose();
-      userRefresh();
       return userAPI.sendVerificationEmail(email, mode);
     },
     onSuccess: () => {
       clearInterval(checkIntervalRef.current);
       const interval = setInterval(() => {
-        userRefresh();
         if (mode == "signin") attemptSignIn();
         else checkIsVerified();
         if (signedInRef.current) {

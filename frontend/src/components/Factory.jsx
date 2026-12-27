@@ -24,7 +24,7 @@ const factoryAnimationFrames = Object.entries(
 ).map(([, frame]) => frame);
 
 const Factory = (props) => {
-  const { closeWindows, isAdmin, openFactoryPlayer, userRefresh, setCardDraw } = props;
+  const { closeWindows, isAdmin, openFactoryPlayer, setCardDraw } = props;
   const [animationLoaded, setAnimationLoaded] = useState(false);
   const [imagesLoaded, setImagesLoaded] = useState(0);
   const [conveyorFrame, setConveyorFrame] = useState(0);
@@ -47,14 +47,6 @@ const Factory = (props) => {
     queryKey: ["factoryEvent"],
     queryFn: () => factoryAPI.getFactoryEvent().then(res => res?.data?.factoryEvent),
     refetchOnMount: 'always',
-    retry: (count, error) => {
-      if (error.response?.status == 500) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
-    retryDelay: (count) => count * 250,
   });
 
   const requiredImageCount = factoryEvent?.claimed ? 1 : factoryEvent?.progress?.reduce((count, _, index) =>

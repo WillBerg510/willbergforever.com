@@ -9,7 +9,7 @@ const crypto = require('crypto');
 // Get information for all races
 router.get("/", refreshRaces, async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
-  if (!user_token) res.status(500).json({error: "Missing cookie"});
+  if (!user_token) return res.status(401).json({error: "Missing cookie"});
   else {
     try {
       const races = await Race.find().select(["level", "times"]).lean();
@@ -30,7 +30,7 @@ router.get("/", refreshRaces, async (req, res) => {
 // Initiate race
 router.patch("/initiate/:level", async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
-  if (!user_token) res.status(500).json({error: "Missing cookie"});
+  if (!user_token) return res.status(401).json({error: "Missing cookie"});
   else {
     try {
       const race = await Race.findOne({level: req.params.level});
@@ -64,7 +64,7 @@ router.patch("/initiate/:level", async (req, res) => {
 // Send in race results
 router.patch("/submit/:level", async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
-  if (!user_token) res.status(500).json({error: "Missing cookie"});
+  if (!user_token) return res.status(401).json({error: "Missing cookie"});
   else {
     try {
       const {time} = req.body;

@@ -23,7 +23,7 @@ router.post("/", auth, async (req, res) => {
 router.get("/", async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
   const requireUserToken = req.query?.requireUserToken == "true";
-  if (!user_token && requireUserToken) res.status(500).json({error: "Missing cookie"});
+  if (!user_token && requireUserToken) return res.status(401).json({error: "Missing cookie"});
   else {
     try {
       const updates = await Update.find().lean();

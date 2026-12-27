@@ -30,7 +30,7 @@ const formatRaceTime = (time) => {
 };
 
 const DailyRaces = (props) => {
-  const { closeWindows, getRace, userRefresh, setCardDraw } = props;
+  const { closeWindows, getRace, setCardDraw } = props;
   const [animationLoaded, setAnimationLoaded] = useState(false);
   const [imagesLoaded, setImagesLoaded] = useState(0);
   const [currentFrame, setCurrentFrame] = useState(0);
@@ -52,14 +52,6 @@ const DailyRaces = (props) => {
   const { data: races } = useQuery({
     queryKey: ["races"],
     queryFn: () => racesAPI.getRaces().then(res => res?.data?.races),
-    retry: (count, error) => {
-      if (error.response?.status == 500) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
-    retryDelay: (count) => count * 250,
   });
 
   const { data: racesCollectibleAvailable, isFetchedAfterMount } = useQuery({

@@ -22,7 +22,7 @@ const formatRemainingTime = (milliseconds) => {
 };
 
 const Mission = (props) => {
-  const { region, userRefresh, setCardDraw } = props;
+  const { region, setCardDraw } = props;
   const [completed, setCompleted] = useState(false);
   const [missionPulseActive, setMissionPulseActive] = useState(false);
   const [remainingTime, setRemainingTime] = useState(null);
@@ -39,14 +39,6 @@ const Mission = (props) => {
       }
       return mission;
     }),
-    retry: (count, error) => {
-      if (error.response?.status == 500) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
-    retryDelay: (count) => count * 250,
   });
 
   const missionClaimed = mission?.claimed;

@@ -21,7 +21,7 @@ const linkIcons = {
 }
 
 const Project = (props) => {
-  const { project_id, userRefresh, isAdmin, setOpenPlayer, closeWindows, setMiniplayer, setPlayerIndex } = props;
+  const { project_id, isAdmin, setOpenPlayer, closeWindows, setMiniplayer, setPlayerIndex } = props;
   const client = useQueryClient();
   const [reactionStates, setReactionStates] = useState({});
   const [reactionNums, setReactionNums] = useState({});
@@ -45,28 +45,11 @@ const Project = (props) => {
 
   const { mutate: addReaction } = useMutation({
     mutationFn: (reaction) => projectsAPI.addReaction(project._id, reaction),
-    retry: (count, error) => {
-      if (error.response.status == 500) {
-        setTimeout(() => {
-          userRefresh();
-          return true;
-        }, count * 250);
-      }
-      return false;
-    },
     onSuccess: () => client.invalidateQueries([`project-${project_id}`]),
   });
 
   const { mutate: removeReaction } = useMutation({
     mutationFn: (reaction) => projectsAPI.removeReaction(project._id, reaction),
-    retry: (count, error) => {
-      if (error.response?.status == 500) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
-    retryDelay: (count) => count * 250,
     onSuccess: () => client.invalidateQueries([`project-${project_id}`]),
   });
 
@@ -90,14 +73,6 @@ const Project = (props) => {
         return res.data.project;
       });
     },
-    retry: (count, error) => {
-      if (error.response?.status == 500) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
-    retryDelay: (count) => count * 250,
   });
 
   useEffect(() => {

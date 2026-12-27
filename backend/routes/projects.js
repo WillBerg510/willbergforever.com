@@ -192,7 +192,7 @@ router.get("/group/:group", async (req, res) => {
 router.get("/:id", refreshMissions, async (req, res) => {
   const user_token = req.cookies?.user_auth_token;
   const requireUserToken = req.query?.requireUserToken == "true";
-  if (!user_token && requireUserToken) res.status(500).json({error: "Missing cookie"});
+  if (!user_token && requireUserToken) return res.status(401).json({error: "Missing cookie"});
   else {
     try {
       const project = await Project.findById(req.params.id).lean();

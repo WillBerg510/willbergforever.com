@@ -79,7 +79,7 @@ const CardDraw = (props) => {
       <h2 className="cardDrawTitle">{
         type == "daily" ? "DAILY CARD DRAW"
         : type == "races" ? "DAILY RACES REWARD"
-        : type == "mission" ? "MISSION REWARD"
+        : type.startsWith("mission-") ? "MISSION REWARD"
         : type == "factory" ? "FACTORY EVENT REWARD"
         : type == "account" ? "ACCOUNT CREATION REWARD"
         : "CARD TRADE"}

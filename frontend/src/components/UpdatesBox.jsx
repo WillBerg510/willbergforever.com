@@ -15,8 +15,9 @@ const UpdatesBox = (props) => {
   const [imagesLoaded, setImagesLoaded] = useState(0);
 
   // Get all updates
-  const { data: updates, isLoading: isLoading } = useQuery({
+  const { data: updates, isLoading: isLoading, isFetchedAfterMount } = useQuery({
     queryKey: ["updates"],
+    refetchOnMount: true,
     queryFn: () => {
       return updatesAPI.getUpdates().then(res => {
         res.data.updates.forEach((update) => {
@@ -24,15 +25,7 @@ const UpdatesBox = (props) => {
         });
         return res.data.updates.toReversed();
       });
-    },
-    retry: (count, error) => {
-      if (error.response?.status == 500) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
-    retryDelay: (count) => count * 250,
+    }
   });
 
   const expandPreview = () => {
@@ -84,7 +77,7 @@ const UpdatesBox = (props) => {
       `}
       onClick={receiveClick}
       style={{
-        display: imagesLoaded >= updates?.length ? "flex" : "none",
+        display: imagesLoaded >= updates?.length && isFetchedAfterMount ? "flex" : "none",
       }}
     >
       <div className="updatesCloseButton" onClick={closeWindows}>

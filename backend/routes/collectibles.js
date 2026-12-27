@@ -120,7 +120,7 @@ router.get("/one/:id", auth, async (req, res) => {
 router.get("/owned", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const user = await User.findOne({userId: decoded.user});
     const collectibles = (await Collectible.find()
@@ -151,7 +151,7 @@ router.get("/owned", async (req, res) => {
 router.get("/daily", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
     const todayDate = today.toISOString().split('T')[0];
@@ -169,7 +169,7 @@ router.get("/daily", async (req, res) => {
 router.get("/races", refreshRaces, async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
     const todayDate = today.toISOString().split('T')[0];
@@ -187,7 +187,7 @@ router.get("/races", refreshRaces, async (req, res) => {
 router.get("/factory", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const user = await User.findOne({userId: decoded.user});
     const factoryEvent = await FactoryEvent.findOne().sort({date: -1});
@@ -213,7 +213,7 @@ const drawCard = async () => {
 router.patch("/daily", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
     const todayDate = today.toISOString().split('T')[0];
@@ -244,7 +244,7 @@ router.patch("/daily", async (req, res) => {
 router.patch("/races", refreshRaces, async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const today = new Date((new Date()).getTime() - (7 * 60 * 60 * 1000));
     const todayDate = today.toISOString().split('T')[0];
@@ -276,7 +276,7 @@ router.patch("/races", refreshRaces, async (req, res) => {
 router.patch("/factory", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const user = await User.findOne({userId: decoded.user});
     const factoryEvent = await FactoryEvent.findOne().sort({date: -1});
@@ -314,7 +314,7 @@ router.patch("/factory", async (req, res) => {
 router.patch("/account", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const user = await User.findOne({userId: decoded.user});
     if (user.accountRewardClaimed) {
@@ -340,7 +340,7 @@ router.patch("/mission/:region", refreshMissions, async (req, res) => {
   try {
     const { region } = req.params;
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const mission = await Mission.findOne({region});
     if (mission.claimed.includes(decoded.user)) {
@@ -368,7 +368,7 @@ router.patch("/trade", async (req, res) => {
   try {
     const { collectibleId } = req.body;
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const tradeCollectible = await Collectible.findById(collectibleId);
     if (!tradeCollectible) return res.status(500).json({error: "Card does not exist"});

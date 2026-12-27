@@ -62,7 +62,7 @@ router.post("/email", async (req, res) => {
   try {
     const { email, mode } = req.body;
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const existing = await User.findOne({email, verified: true});
     if (mode == "creation" && existing) return res.status(500).json({error: "This email is already in use."});
     else if (mode != "creation" && !existing) return res.status(500).json({error: "No verified account with this email exists."});
@@ -131,7 +131,7 @@ router.post("/verifyemail", async (req, res) => {
 router.get("/isverified", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const user = await User.findOne({userId: decoded.user});
     if (!user) return res.status(500).json({error: "User does not exist"});
@@ -145,7 +145,7 @@ router.get("/isverified", async (req, res) => {
 router.get("/signin", async (req, res) => {
   try {
     const user_token = req.cookies?.user_auth_token;
-    if (!user_token) return res.status(500).json({error: "Missing cookie"});
+    if (!user_token) return res.status(401).json({error: "Missing cookie"});
     const decoded = jwt.verify(user_token, process.env.USER_ACCESS_TOKEN_SECRET);
     const user = await User.findOne({requestingUserId: decoded.user, signInVerified: true});
     if (!user) return res.status(200).json(false);

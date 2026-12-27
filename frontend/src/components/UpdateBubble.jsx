@@ -34,7 +34,7 @@ const getProfilePicForDate = (date) => {
 };
 
 const UpdateBubble = (props) => {
-  const { allUpdatesOpen, update, isAdmin, userRefresh, onImageLoaded } = props;
+  const { allUpdatesOpen, update, isAdmin, onImageLoaded } = props;
   const [confirmDelete, setConfirmDelete] = useState();
   const [reactionStates, setReactionStates] = useState({});
   const [reactionNums, setReactionNums] = useState({});
@@ -55,25 +55,11 @@ const UpdateBubble = (props) => {
 
   const { mutate: addReaction } = useMutation({
     mutationFn: (reaction) => updatesAPI.addReaction(update._id, reaction),
-    retry: (count, error) => {
-      if (error.response.status == 500 && count < 1) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
     onSuccess: () => client.invalidateQueries(["updates"]),
   });
 
   const { mutate: removeReaction } = useMutation({
     mutationFn: (reaction) => updatesAPI.removeReaction(update._id, reaction),
-    retry: (count, error) => {
-      if (error.response.status == 500 && count < 1) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
     onSuccess: () => client.invalidateQueries(["updates"]),
   });
 

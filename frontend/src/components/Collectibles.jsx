@@ -8,7 +8,7 @@ import CollectibleCard from "./CollectibleCard.jsx";
 import ArrowIcon from '../assets/Play.svg';
 
 const Collectibles = (props) => {
-  const { userRefresh, setSelectedCollectible, setAccountMode, signedIn, signOut } = props;
+  const { setSelectedCollectible, setAccountMode, signedIn, signOut } = props;
   const [raritiesOpen, setRaritiesOpen] = useState(collectibleRarities.map(rarity => false));
   const [hasTopFade, setHasTopFade] = useState(false);
   const [hasBottomFade, setHasBottomFade] = useState(false);
@@ -21,19 +21,11 @@ const Collectibles = (props) => {
       if (!res?.data) return null;
       const result = {};
       collectibleRarities.forEach((rarity, index) => {
-        result[rarity.name] = res.data.collectibles.filter(item => item.rarity == index + 1);
+        result[rarity.name] = res.data.collectibles.filter(item => item.rarity == index + 1).sort((a, b) => a.index - b.index);
       });
       return result;
     }),
     refetchOnMount: 'always',
-    retry: (count, error) => {
-      if (error.response?.status == 500) {
-        userRefresh();
-        return true;
-      }
-      return false;
-    },
-    retryDelay: (count) => count * 250,
   });
 
   useEffect(() => {
