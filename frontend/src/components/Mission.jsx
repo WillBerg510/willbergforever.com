@@ -96,10 +96,10 @@ const Mission = (props) => {
           key="missionInfo"
         >
           <p className="missionText">
-            PLAY CONTENT FOR 3
+            PLAY VIDEOS OR MUSIC FOR
           </p>
           <p className="missionText">
-            MINUTES IN {region.name.toUpperCase()}
+            3 MINUTES IN {region.name.toUpperCase()}
           </p>
           <div className="missionProgressBar">
             <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.2em)`}} />
