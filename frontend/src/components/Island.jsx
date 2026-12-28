@@ -144,7 +144,6 @@ const Island = (props) => {
               },
             },
           }}
-          onAnimationComplete={() => setReturningToRegion(false)}
           exit={{
             opacity: 0,
             transition: {ease: "easeInOut", duration: 0.3},
@@ -169,7 +168,7 @@ const Island = (props) => {
             scale: 1 / focusRegion?.zoom[0]
           }}>
             <AnimatePresence>
-              {!focusDivision && focusRegion && focusRegion.divisions?.map(division => <RegionName key={`${focusRegion.code}${division.code}`} region={division} enterRegion={enterRegion} raceMode={raceMode} />)}
+              {!focusDivision && focusRegion && focusRegion.divisions?.map(division => <RegionName key={`${focusRegion.code}${division.code}`} region={division} enterRegion={enterRegion} raceMode={raceMode} returningToRegion={returningToRegion} setReturningToRegion={setReturningToRegion} />)}
             </AnimatePresence>
           </div>
           <img key={`${focusRegion?.name}-image` || "isle-image"} className="islandImage" draggable="false" src={SmileIsle} />

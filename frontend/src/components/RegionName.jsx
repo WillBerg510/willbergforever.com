@@ -2,7 +2,7 @@ import { motion } from 'motion/react';
 import CollectibleIcon from '../assets/One Collectible.png';
 
 const RegionName = (props) => {
-  const { region, enterRegion, raceMode, dailyCollectible, setCardDraw } = props;
+  const { region, enterRegion, raceMode, dailyCollectible, setCardDraw, returningToRegion, setReturningToRegion } = props;
 
   const openDailyCollectible = () => {
     setCardDraw("daily");
@@ -11,8 +11,8 @@ const RegionName = (props) => {
   return (
     <motion.div
       className="regionName"
-      onClick={() => dailyCollectible ? openDailyCollectible() : enterRegion(region)}
-      initial={{opacity: 0, x: "-50%", y: region.exit ? "0%" : "-25%"}}
+      onClick={dailyCollectible ? openDailyCollectible : () => enterRegion(region)}
+      initial={{opacity: 0, x: "-50%", y: returningToRegion ? "-50%" : region.exit ? "0%" : "-25%"}}
       animate={{
         opacity: 1,
         x: "-50%",
@@ -24,6 +24,7 @@ const RegionName = (props) => {
         }
       }}
       exit={{opacity: 0, transition: {duration: 0.2, ease: [0.8, 0, 0.67, 1]}}}
+      onAnimationComplete={setReturningToRegion ? () => setReturningToRegion(false) : null}
       style={{
         position: "absolute",
         left: `${region.position[0]}%`,
