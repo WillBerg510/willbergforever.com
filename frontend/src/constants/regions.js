@@ -121,7 +121,7 @@ const regions = [
     arrow: [70, "up"],
     holdsProjects: false,
     icon: FactoryIcon,
-    nameWidth: 6,
+    nameWidth: 5.875,
   },
   {
     name: "Bob's Daily Races",

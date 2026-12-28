@@ -52,7 +52,7 @@ const ProjectIcon = (props) => {
     <div className="projectIconFull" style={{
       position: "absolute",
       left: project ? `${project.position[0]}%` : division ? `${division.exit[0]}%` : leaveRegion ? "calc(100% + 2em)" : null,
-      right: backToRegion ? `calc(100% + 4.75em)` : null,
+      right: backToRegion ? `calc(100% + 4.625em)` : null,
       top: project ? `${project.position[1]}%` : division ? `${division.exit[1]}%` : "50%",
       '--glide-delay': `${((division || project) && !raceMode) ? Math.random() * 0.25 + 0.1 : 0.1}s`,
       zIndex: hovered ? 3 : 2,
