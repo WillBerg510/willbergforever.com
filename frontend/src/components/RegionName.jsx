@@ -35,7 +35,12 @@ const RegionName = (props) => {
           <img src={region.icon} className="regionIconImage" />
         </div>}
         {dailyCollectible && <img className="dailyCollectibleIcon" src={CollectibleIcon} />}
-        {region.name && <h2 className={`regionNameText ${!region.icon && "regionNameTextAlone"}`}>{region.name.toUpperCase()}</h2>}
+        {region.name && <h2
+          className={`regionNameText ${!region.icon && "regionNameTextAlone"}`}
+          style={{width: `${region.nameWidth}em`}}
+        >
+          {region.name.toUpperCase()}
+        </h2>}
         <div className={
           `regionTriangle${
           region.arrow[1] == "up" ? " regionTriangleTop" :

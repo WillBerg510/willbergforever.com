@@ -2,6 +2,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import CollectibleIcon from '../assets/One Collectible.png';
+import regions from '../constants/regions';
 import missionsAPI from '../api/MissionsAPI';
 
 const formatRemainingTime = (milliseconds) => {
@@ -87,7 +88,7 @@ const Mission = (props) => {
       }}
       style={{display: mission ? "flex" : "none"}}
     >
-      <img src={CollectibleIcon} className="missionIcon" />
+      <img src={CollectibleIcon} style={{"--region-color": regions.filter(_region => _region.code == region.code)[0]?.color}} className="missionIcon" />
       <AnimatePresence>
         {mission && <motion.div
           className={`missionInfo ${mission.claimed && "unavailable"}`}
@@ -102,7 +103,7 @@ const Mission = (props) => {
             3 MINUTES IN {region.name.toUpperCase()}
           </p>
           <div className="missionProgressBar">
-            <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.2em)`}} />
+            {mission.userTime >= 1 && <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.2em)`}} />}
           </div>
           <div className="missionLower">
             <p className="missionProgressText">{completed ? "DONE! CLICK TO CLAIM" : `${Math.floor(mission.userTime / 60)}:${String(Math.floor(mission.userTime % 60)).padStart(2, "0")}/3:00`}</p>

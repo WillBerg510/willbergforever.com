@@ -7,6 +7,9 @@ import ClubUpper from "../assets/The Rage Room Upper Level.jpg";
 import BeachIcon from "../assets/Palm Tree Paradise Icon.png";
 import CityIcon from "../assets/Commute City Icon.png";
 import ClubIcon from "../assets/The Rage Room Icon.png";
+import UpdatesIcon from "../assets/Will's Updates Icon.png";
+import RacesIcon from "../assets/Bob's Races Icon.png";
+import FactoryIcon from "../assets/Factory Icon.png";
 
 const regions = [
   {
@@ -17,6 +20,7 @@ const regions = [
     arrow: [70, "down"],
     color: "#b3e89f",
     icon: BeachIcon,
+    nameWidth: 6.5,
     divisions: [
       {
         name: "West",
@@ -47,6 +51,7 @@ const regions = [
     arrow: [50, "up"],
     color: "#adcaf5",
     icon: CityIcon,
+    nameWidth: 6.25,
     divisions: [
       {
         name: "Downtown",
@@ -77,6 +82,7 @@ const regions = [
     arrow: [30, "down"],
     color: "#ede096",
     icon: ClubIcon,
+    nameWidth: 6,
     divisions: [
       {
         name: "Lower Level",
@@ -105,6 +111,8 @@ const regions = [
     position: [50.075, 6.75],
     arrow: [50, "down"],
     holdsProjects: false,
+    icon: UpdatesIcon,
+    nameWidth: 6.75,
   },
   {
     name: "The Factory",
@@ -112,6 +120,8 @@ const regions = [
     position: [29, 85],
     arrow: [70, "up"],
     holdsProjects: false,
+    icon: FactoryIcon,
+    nameWidth: 6,
   },
   {
     name: "Bob's Daily Races",
@@ -119,6 +129,8 @@ const regions = [
     position: [69, 82.5],
     arrow: [30, "up"],
     holdsProjects: false,
+    icon: RacesIcon,
+    nameWidth: 7.25,
   }
 ]
 
