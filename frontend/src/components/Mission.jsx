@@ -89,29 +89,22 @@ const Mission = (props) => {
       style={{display: mission ? "flex" : "none"}}
     >
       <img src={CollectibleIcon} style={{"--region-color": regions.filter(_region => _region.code == region.code)[0]?.color}} className="missionIcon" />
-      <AnimatePresence>
-        {mission && <motion.div
-          className={`missionInfo ${mission.claimed && "unavailable"}`}
-          animate={{opacity: mission.claimed ? 0 : 1}}
-          transition={{duration: 0.25, ease: "easeInOut"}}
-          key="missionInfo"
-        >
-          <p className="missionText">
-            PLAY VIDEOS OR MUSIC FOR
-          </p>
-          <p className="missionText">
-            3 MINUTES IN {region.name.toUpperCase()}
-          </p>
-          <div className="missionProgressBar">
-            {mission.userTime >= 1 && <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.2em)`}} />}
-          </div>
-          <div className="missionLower">
-            <p className="missionProgressText">{completed ? "DONE! CLICK TO CLAIM" : `${Math.floor(mission.userTime / 60)}:${String(Math.floor(mission.userTime % 60)).padStart(2, "0")}/3:00`}</p>
-            {!completed && remainingTime && <p className="missionDeadline">{formatRemainingTime(remainingTime)} LEFT</p>}
-          </div>
-        </motion.div>}
-        {mission && <p className={`nextMissionText ${!mission.claimed && "unavailable"}`}>NEXT MISSION IN {formatRemainingTime(remainingTime)}</p>}
-      </AnimatePresence>
+      {mission && <div className={`missionInfo ${mission.claimed && "unavailable"}`}>
+        <p className="missionText">
+          PLAY VIDEOS OR MUSIC FOR
+        </p>
+        <p className="missionText">
+          3 MINUTES IN {region.name.toUpperCase()}
+        </p>
+        <div className="missionProgressBar">
+          {mission.userTime >= 1 && <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.2em)`}} />}
+        </div>
+        <div className="missionLower">
+          <p className="missionProgressText">{completed ? "DONE! CLICK TO CLAIM" : `${Math.floor(mission.userTime / 60)}:${String(Math.floor(mission.userTime % 60)).padStart(2, "0")}/3:00`}</p>
+          {!completed && remainingTime && <p className="missionDeadline">{formatRemainingTime(remainingTime)} LEFT</p>}
+        </div>
+      </div>}
+      {mission && <p className={`nextMissionText ${!mission.claimed && "unavailable"}`}>NEXT MISSION IN {formatRemainingTime(remainingTime)}</p>}
     </motion.div>
   )
 }

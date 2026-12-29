@@ -68,6 +68,26 @@
   transform: none;
 }
 
+.mainLoadingText {
+  font-family: wbf3;
+  font-size: min(1.75em, 4vw);
+  width: 100%;
+  margin-top: -5%;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 0.45s ease-in-out 1.7s;
+}
+
+.mainLoadingText p {
+  margin: 0;
+  opacity: 0;
+  animation: fadeIn 0.45s ease-in-out 0.4s forwards;
+}
+
+.mainHeadingLoaded .mainLoadingText {
+  opacity: 0;
+}
+
 .sideMenuButton {
   display: flex;
   flex-direction: column;

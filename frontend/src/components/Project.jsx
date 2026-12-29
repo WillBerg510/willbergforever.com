@@ -30,6 +30,7 @@ const Project = (props) => {
   const [imagesReady, setImagesReady] = useState(0);
   const [necessaryImagesReady, setNecessaryImagesReady] = useState(0);
   const [thumbnailReady, setThumbnailReady] = useState(false);
+  const [thumbnailCoverHidden, setThumbnailCoverHidden] = useState(false);
   const [hasTopFade, setHasTopFade] = useState(false);
   const [hasBottomFade, setHasBottomFade] = useState(false);
   const projectInfoRef = useRef(null);
@@ -94,6 +95,18 @@ const Project = (props) => {
   }, [project]);
 
   useEffect(() => {
+    if (!project || !thumbnailReady || necessaryImagesReady < 4 + project.groups.length + (factoryParts[project.factoryPart] ? 1 : 0)) return;
+
+    let frame = window.requestAnimationFrame(() => {
+      frame = window.requestAnimationFrame(() => {
+        setThumbnailCoverHidden(true);
+      });
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [project, thumbnailReady, necessaryImagesReady]);
+
+  useEffect(() => {
     const projectInfo = projectInfoRef.current;
     if (!projectInfo) return;
 
@@ -134,9 +147,7 @@ const Project = (props) => {
   };
 
   const onThumbnailReady = () => {
-    window.requestAnimationFrame(() => {
-      setThumbnailReady(true);
-    });
+    setThumbnailReady(true);
   };
 
   const onPlayerOpen = () => {
@@ -184,10 +195,9 @@ const Project = (props) => {
         {project && <div className="projectInfo" ref={projectInfoRef}>
           <div className="leftProjectColumn">
             <div className="projectThumbnail">
-              <div className={`projectThumbnailCover ${thumbnailReady && "projectThumbnailCoverHidden"}`}>
+              <div className={`projectThumbnailCover ${thumbnailCoverHidden && "projectThumbnailCoverHidden"}`}>
                 <div className="projectThumbnailCoverThree" />
               </div>
-              {/*<div className={`projectThumbnailCover projectThumbnailCoverTwo ${thumbnailReady && "projectThumbnailCoverHidden"}`} />*/}
               <img src={project.thumbnail} className="projectThumbnailImage" onLoad={onThumbnailReady} />
             </div>
             <div className="projectTitle">

@@ -520,7 +520,8 @@
 }
 
 .missionInfo.unavailable {
-  transition: width 0.25s ease-in-out 0.25s;
+  transition: width 0.25s ease-in-out 0.25s, opacity 0.25s ease-in-out;
+  opacity: 0;
   pointer-events: none;
   width: 13em;
 }
