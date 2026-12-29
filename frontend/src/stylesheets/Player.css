@@ -915,3 +915,8 @@ video {
   width: min(23vw, 33vh);
   transition: width 0.75s cubic-bezier(0.6, 0, 0.1, 1);
 }
+
+.playerContentError {
+  color: white;
+  text-align: center;
+}

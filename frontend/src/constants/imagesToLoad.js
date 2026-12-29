@@ -47,6 +47,7 @@ import NutImage from '../assets/Nut.png';
 import PlankImage from '../assets/Plank.png';
 import ScrewImage from '../assets/Screw.png';
 import WiresImage from '../assets/Wires.png';
+import LoadingIcon from '../assets/Loading Face.svg';
 
 const bobAnimationFrames = Object.values(import.meta.glob(
   '../assets/Bob Animation/Bob*.png',
@@ -119,6 +120,7 @@ const imagesToLoad = [
   PlankImage,
   ScrewImage,
   WiresImage,
+  LoadingIcon,
 ];
 
 export default imagesToLoad;

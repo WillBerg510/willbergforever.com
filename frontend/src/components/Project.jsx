@@ -13,6 +13,7 @@ import SpotifyIcon from "../assets/Spotify.svg";
 import GlobeIcon from "../assets/Globe.svg";
 import ViewIcon from "../assets/View.svg";
 import FactoryPart from "./FactoryPart.jsx";
+import LoadingIndicator from "./LoadingIndicator.jsx";
 
 const linkIcons = {
   youtube: YouTubeIcon,
@@ -169,93 +170,96 @@ const Project = (props) => {
   });
 
   return (
-    <div style={{
-      display: (project && necessaryImagesReady >= 4 + project.groups.length + (factoryParts[project.factoryPart] ? 1 : 0)) ? "flex" : "none",
-      '--project-color': regions.filter(region => region.code == project?.region.split("-")[0])[0]?.color || null,
-    }} key={project_id} className={`projectWindow${hasTopFade ? ' hasTopFade' : ''}${hasBottomFade ? ' hasBottomFade' : ''}`} onClick={receiveClick}>
-      <div className="projectCloseButton" onClick={closeWindows}>
-        <p>CLOSE</p>
-      </div>
-      {projectLoading && <p>Loading...</p>}
-      {!projectLoading && !project && <p>Unable to load project.</p>}
-      {project && <div className="projectInfo" ref={projectInfoRef}>
-        <div className="leftProjectColumn">
-          <div className="projectThumbnail">
-            <div className={`projectThumbnailCover ${thumbnailReady && "projectThumbnailCoverHidden"}`}>
-              <div className="projectThumbnailCoverThree" />
-            </div>
-            {/*<div className={`projectThumbnailCover projectThumbnailCoverTwo ${thumbnailReady && "projectThumbnailCoverHidden"}`} />*/}
-            <img src={project.thumbnail} className="projectThumbnailImage" onLoad={onThumbnailReady} />
-          </div>
-          <div className="projectTitle">
-            <h1 className="projectName">{project.name}</h1>
-            <p className="projectDate">{project.date.toLocaleString("en-US", {
-              month: "long",
-              day: "numeric",
-              year: "numeric",
-              timeZone: "UTC",
-            })}</p>
-            {project?.factoryLocation == 1 && <FactoryPart location={project.factoryLocation} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
-          </div>
-          <div className="projectGroups">
-            {project.groups?.map(group => 
-              <div key={group} className="projectGroup">
-                <img key={`${group}-icon`} className="projectGroupIcon" src={projectGroups[group]?.icon} onLoad={onNecessaryReady} />
-                <p key={`${group}-text`} className="projectGroupText">{projectGroups[group]?.name.toUpperCase()}</p>
-              </div>
-            )}
-          </div>
-          <div className="projectReactionsBar">
-            {Object.entries(allReactions).map(([reactionName, reactionEmoji]) => 
-              <button
-                className={`projectReaction${reactionStates[reactionName]
-                  ? " projectReactionSelected"
-                  : ""
-                }`}
-                onClick={() => toggleReaction(reactionName)} key={project._id + reactionName}>
-                <p className="projectReactionEmoji">{reactionEmoji}</p>
-                <p className="projectReactionNumber">{reactionNums[reactionName] + reactionStates[reactionName]}</p>
-              </button>
-            )}
-          </div>
-          {isAdmin && <button className="projectReaction editProject" onClick={editProject}>Edit project</button>}
+    <>
+      {(!project || !(necessaryImagesReady >= 4 + project.groups.length + (factoryParts[project.factoryPart] ? 1 : 0))) && <LoadingIndicator />}
+      <div style={{
+        display: (project && necessaryImagesReady >= 4 + project.groups.length + (factoryParts[project.factoryPart] ? 1 : 0)) ? "flex" : "none",
+        '--project-color': regions.filter(region => region.code == project?.region.split("-")[0])[0]?.color || null,
+      }} key={project_id} className={`projectWindow${hasTopFade ? ' hasTopFade' : ''}${hasBottomFade ? ' hasBottomFade' : ''}`} onClick={receiveClick}>
+        <div className="projectCloseButton" onClick={closeWindows}>
+          <p>CLOSE</p>
         </div>
-        <div className="rightProjectColumn">
-          <p className="projectDescription">{project.description}</p>
-          {project.gallery?.length > 0 && <div className={`projectGallery ${(thumbnailReady && imagesReady >= project.gallery.length) && "projectGalleryReady"}`}>
-            {project.gallery.map((image, index) =>
-              <div className="projectGalleryImageContainer" key={`gallery${index}`}>
-                <img className="projectGalleryImage" src={image} onLoad={onImageReady} />
+        {projectLoading && <p>Loading...</p>}
+        {!projectLoading && !project && <p>Unable to load project.</p>}
+        {project && <div className="projectInfo" ref={projectInfoRef}>
+          <div className="leftProjectColumn">
+            <div className="projectThumbnail">
+              <div className={`projectThumbnailCover ${thumbnailReady && "projectThumbnailCoverHidden"}`}>
+                <div className="projectThumbnailCoverThree" />
               </div>
-            )}
-          </div>}
-          <div className="projectLinks">
-            {["youtube", "spotify", "link"].map((linkType, index) =>
+              {/*<div className={`projectThumbnailCover projectThumbnailCoverTwo ${thumbnailReady && "projectThumbnailCoverHidden"}`} />*/}
+              <img src={project.thumbnail} className="projectThumbnailImage" onLoad={onThumbnailReady} />
+            </div>
+            <div className="projectTitle">
+              <h1 className="projectName">{project.name}</h1>
+              <p className="projectDate">{project.date.toLocaleString("en-US", {
+                month: "long",
+                day: "numeric",
+                year: "numeric",
+                timeZone: "UTC",
+              })}</p>
+              {project?.factoryLocation == 1 && <FactoryPart location={project.factoryLocation} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
+            </div>
+            <div className="projectGroups">
+              {project.groups?.map(group => 
+                <div key={group} className="projectGroup">
+                  <img key={`${group}-icon`} className="projectGroupIcon" src={projectGroups[group]?.icon} onLoad={onNecessaryReady} />
+                  <p key={`${group}-text`} className="projectGroupText">{projectGroups[group]?.name.toUpperCase()}</p>
+                </div>
+              )}
+            </div>
+            <div className="projectReactionsBar">
+              {Object.entries(allReactions).map(([reactionName, reactionEmoji]) => 
+                <button
+                  className={`projectReaction${reactionStates[reactionName]
+                    ? " projectReactionSelected"
+                    : ""
+                  }`}
+                  onClick={() => toggleReaction(reactionName)} key={project._id + reactionName}>
+                  <p className="projectReactionEmoji">{reactionEmoji}</p>
+                  <p className="projectReactionNumber">{reactionNums[reactionName] + reactionStates[reactionName]}</p>
+                </button>
+              )}
+            </div>
+            {isAdmin && <button className="projectReaction editProject" onClick={editProject}>Edit project</button>}
+          </div>
+          <div className="rightProjectColumn">
+            <p className="projectDescription">{project.description}</p>
+            {project.gallery?.length > 0 && <div className={`projectGallery ${(thumbnailReady && imagesReady >= project.gallery.length) && "projectGalleryReady"}`}>
+              {project.gallery.map((image, index) =>
+                <div className="projectGalleryImageContainer" key={`gallery${index}`}>
+                  <img className="projectGalleryImage" src={image} onLoad={onImageReady} />
+                </div>
+              )}
+            </div>}
+            <div className="projectLinks">
+              {["youtube", "spotify", "link"].map((linkType, index) =>
+                <div
+                  key={linkType}
+                  disabled={!project.links?.[linkType] || project.links[linkType] == ""}
+                  className={`projectLink projectLink${project.links?.[linkType] && project.links[linkType] != "" ? "Active" : "Inactive"}`}
+                  onClick={() => projectLinkClicked(linkType)}
+                >
+                  <img src={linkIcons[linkType]} style={{opacity: project.factoryPart && project.factoryLocation == 3 + index ? 0 : 1}} className="projectLinkIcon" onLoad={onNecessaryReady} />
+                  <p className="projectLinkText" style={{opacity: project.factoryPart && project.factoryLocation == 3 + index ? 0 : 1}}>{linkType.toUpperCase()}</p>
+                  {project?.factoryLocation == 3 + index && <FactoryPart location={3} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
+                </div>
+              )}
               <div
-                key={linkType}
-                disabled={!project.links?.[linkType] || project.links[linkType] == ""}
-                className={`projectLink projectLink${project.links?.[linkType] && project.links[linkType] != "" ? "Active" : "Inactive"}`}
-                onClick={() => projectLinkClicked(linkType)}
+                disabled={!project.content || project.content.length == 0}
+                className={`projectLink projectPlayButton projectLink${project.content && project.content.length > 0 ? "Active" : "Inactive"}`}
+                onClick={onPlayerOpen}
               >
-                <img src={linkIcons[linkType]} style={{opacity: project.factoryPart && project.factoryLocation == 3 + index ? 0 : 1}} className="projectLinkIcon" onLoad={onNecessaryReady} />
-                <p className="projectLinkText" style={{opacity: project.factoryPart && project.factoryLocation == 3 + index ? 0 : 1}}>{linkType.toUpperCase()}</p>
-                {project?.factoryLocation == 3 + index && <FactoryPart location={3} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
+                <img src={ViewIcon} style={{opacity: project.factoryPart && project.factoryLocation == 6 ? 0 : 1}} className="projectLinkIcon" onLoad={onNecessaryReady} />
+                <p className="projectLinkText" style={{opacity: project.factoryPart && project.factoryLocation == 6 ? 0 : 1}}>{project.icon == "photos" || project.icon == "art" ? "VIEW" : "PLAY"}</p>
+                {project?.factoryLocation == 6 && <FactoryPart location={3} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
               </div>
-            )}
-            <div
-              disabled={!project.content || project.content.length == 0}
-              className={`projectLink projectPlayButton projectLink${project.content && project.content.length > 0 ? "Active" : "Inactive"}`}
-              onClick={onPlayerOpen}
-            >
-              <img src={ViewIcon} style={{opacity: project.factoryPart && project.factoryLocation == 6 ? 0 : 1}} className="projectLinkIcon" onLoad={onNecessaryReady} />
-              <p className="projectLinkText" style={{opacity: project.factoryPart && project.factoryLocation == 6 ? 0 : 1}}>{project.icon == "photos" || project.icon == "art" ? "VIEW" : "PLAY"}</p>
-              {project?.factoryLocation == 6 && <FactoryPart location={3} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
+              {project?.factoryLocation == 2 && <FactoryPart location={project.factoryLocation} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
             </div>
-            {project?.factoryLocation == 2 && <FactoryPart location={project.factoryLocation} partIndex={project.factoryPart} onNecessaryReady={onNecessaryReady} submitFactoryProgress={submitFactoryProgress} />}
           </div>
-        </div>
-      </div>}
-    </div>
+        </div>}
+      </div>
+    </>
   );
 };
 

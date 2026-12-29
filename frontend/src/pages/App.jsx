@@ -26,6 +26,7 @@ import Collectibles from '../components/Collectibles.jsx';
 import CollectibleInfo from '../components/CollectibleInfo.jsx';
 import CardDraw from '../components/CardDraw.jsx';
 import Account from '../components/Account.jsx';
+import LoadingIndicator from '../components/LoadingIndicator.jsx';
 
 function App() {
   const [isAdmin, setIsAdmin] = useState(false);
@@ -298,7 +299,7 @@ function App() {
         style={{display: mainHeadingReady ? "block" : "none"}}
         onClick={() => !firstOpen ? onMapClick() : null}
       >
-        <img src={WillBergLogo} onLoad={() => setMainHeadingReady(true)} />
+        <img className="willBergLogo" src={WillBergLogo} onLoad={() => setMainHeadingReady(true)} />
       </div>
       <AnimatePresence initial={false}>
         {(raceLevel == -1 && initialLoad <= 0) &&

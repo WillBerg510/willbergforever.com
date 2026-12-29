@@ -1,5 +1,6 @@
 import { useQueryClient, useQuery, useMutation } from '@tanstack/react-query';
 import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "motion/react";
 import projectsAPI from "../api/ProjectsAPI.js";
 import factoryAPI from "../api/FactoryAPI.js";
 import missionsAPI from "../api/MissionsAPI.js";
@@ -13,10 +14,12 @@ import FullscreenIcon from "../assets/Fullscreen.svg";
 import ExitFullscreenIcon from "../assets/Exit Fullscreen.svg";
 import BackIcon from "../assets/Back.svg";
 import CloseIcon from "../assets/Close.svg";
+import LoadingIndicator from './LoadingIndicator.jsx';
 
 const Player = (props) => {
   const { project_id, miniplayer, setMiniplayer, onMiniplayerReturn, miniplayerEnabled, setMiniplayerEnabled, miniplayerEligible, setMiniplayerEligible, exitPlayer, setOpenProject, setOpenPlayer, setOpenMiscWindow, loader, factoryMode, closeWindows } = props;
   const [contentReady, setContentReady] = useState(0);
+  const [contentError, setContentError] = useState(false);
   const [galleryIndex, setGalleryIndex] = useState(0);
   const [position, setPosition] = useState(0);
   const [duration, setDuration] = useState(0);
@@ -46,6 +49,21 @@ const Player = (props) => {
   const miniplayerRef = useRef(miniplayer);
   const destructorRef = useRef(() => {});
   const missionProgressRef = useRef(0);
+
+  const retryContentLoad = (media) => {
+    const source = media.currentSrc || media.src;
+    if (media.dataset.cacheRetrySrc == source) {
+      console.error("Player content failed to load after a cache-bypass retry.");
+      setContentError(true);
+      return;
+    }
+
+    const retryURL = new URL(source);
+    retryURL.searchParams.set("x-cache-retry", Date.now().toString());
+    media.dataset.cacheRetrySrc = retryURL.href;
+    media.src = retryURL.href;
+    if (media instanceof HTMLMediaElement) media.load();
+  };
 
   const { data: project } = useQuery({
     queryKey: [`project-${project_id}`],
@@ -203,12 +221,22 @@ const Player = (props) => {
     if (contentType == "audio") {
       const audio = new Audio(project.content[0 + (project.contentType == "musicVideo")]);
       mediaRef.current = audio;
-      destructorRef.current = processMedia(audio);
+      const onError = () => retryContentLoad(audio);
+      audio.addEventListener("error", onError);
+      const removeMediaListeners = processMedia(audio);
+      destructorRef.current = () => {
+        audio.removeEventListener("error", onError);
+        removeMediaListeners();
+      };
     }
     return () => {
       if (destructorRef.current) destructorRef.current();
     }
   }, [contentType]);
+
+  useEffect(() => {
+    setContentError(false);
+  }, [project_id, contentType]);
 
   const rewind = () => {
     if (!mediaRef.current) return;
@@ -364,46 +392,102 @@ const Player = (props) => {
   };
 
   return (
-    <div style={{
-      display: contentType ? "flex" : "none",
-      '--project-color': factoryMode ? "#cccccb" : regions.filter(region => region.code == project?.region?.split("-")[0])[0]?.color || null,
-    }} className={`playerWindow ${playerContentOpenComplete && "playerContentOpenComplete"} ${loader && "playerLoader"} ${miniplayer && "projectMiniplayer"} ${miniplayerReturning && "projectMiniplayerReturn"}`} onClick={receiveClick}>
-      <button className="miniplayerActionButton miniplayerReopenButton" onClick={reopenPlayer}>
-        <img className="playerControlIcon" src={FullscreenIcon} />
-      </button>
-      <button className="miniplayerActionButton miniplayerCloseButton" onClick={exitPlayer}>
-        <img className="playerControlIcon" src={CloseIcon} />
-      </button>
-      {project && <div className="projectPlayer">
-        <div className="playerHeader">
-          <div className="playerHeaderButton playerHeaderLeft" onClick={backToProject}>BACK</div>
-          <div className="playerTitleScroller">
-            <div className={`playerTitleTrack ${(miniplayer || miniplayerTitleScrolling) && "playerTitleTrackScrolling"}`}>
-              <h1 className="playerTitle playerTitleTwo">{project.name.toUpperCase()}</h1>
-              <h1 className="playerTitle playerTitleOne" onAnimationEnd={onTitleAnimationEnd}>{project.name.toUpperCase()}</h1>
+    <>
+      {!contentType && !loader && <LoadingIndicator />}
+      <div style={{
+        display: contentType ? "flex" : "none",
+        '--project-color': factoryMode ? "#cccccb" : regions.filter(region => region.code == project?.region?.split("-")[0])[0]?.color || null,
+      }} className={`playerWindow ${playerContentOpenComplete && "playerContentOpenComplete"} ${loader && "playerLoader"} ${miniplayer && "projectMiniplayer"} ${miniplayerReturning && "projectMiniplayerReturn"}`} onClick={receiveClick}>
+        <button className="miniplayerActionButton miniplayerReopenButton" onClick={reopenPlayer}>
+          <img className="playerControlIcon" src={FullscreenIcon} />
+        </button>
+        <button className="miniplayerActionButton miniplayerCloseButton" onClick={exitPlayer}>
+          <img className="playerControlIcon" src={CloseIcon} />
+        </button>
+        {project && <div className="projectPlayer">
+          <div className="playerHeader">
+            <div className="playerHeaderButton playerHeaderLeft" onClick={backToProject}>BACK</div>
+            <div className="playerTitleScroller">
+              <div className={`playerTitleTrack ${(miniplayer || miniplayerTitleScrolling) && "playerTitleTrackScrolling"}`}>
+                <h1 className="playerTitle playerTitleTwo">{project.name.toUpperCase()}</h1>
+                <h1 className="playerTitle playerTitleOne" onAnimationEnd={onTitleAnimationEnd}>{project.name.toUpperCase()}</h1>
+              </div>
+            </div>
+            <div className="playerHeaderButton playerHeaderRight" onClick={exitPlayer}>CLOSE</div>
+          </div>
+          <AnimatePresence>
+            {!contentError && (contentReady < (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) &&
+              <motion.div
+                className="loadingIndicatorDiv"
+                animate={{opacity: 1}}
+                exit={{opacity: 0}}
+                transition={{duration: 0.1}}
+              >
+                <LoadingIndicator baseColor={factoryMode ? "#cccccb" : regions.filter(region => region.code == project?.region?.split("-")[0])[0]?.color || null}/>
+              </motion.div>
+            }
+          </AnimatePresence>
+          {contentError && <div className="playerLoadingIndicator playerContentError" role="alert">
+            Player content failed to load. Please try again later.
+          </div>}
+          <div className={`playerContent ${(contentReady >= (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) && "playerContentReady"} ${fullscreen && "playerContentFullscreen"}`} onAnimationEnd={onPlayerContentAnimationEnd}>
+            <div className={`fullscreenInterface ${fullscreen && "fullscreenInterfaceOpen"} ${fullscreen && !buttonsShown && "fullscreenInterfaceFocus"}`} ref={fullscreenRef} onMouseMove={showButtons} onClick={showButtons}>
+              <div className="playerContentGrid">
+                {contentType == "video" ? <video className="playerImage" ref={mediaRef} src={project.content[0]} onError={(event) => retryContentLoad(event.currentTarget)} onSeeked={onContentReady} onLoadedData={onVideoLoaded} onClick={playPause} />
+                : <img className="playerImage" onError={(event) => retryContentLoad(event.currentTarget)} onLoad={onContentReady} src={project.content[(contentType == "audio") + (project.contentType == "musicVideo") + ((contentType == "gallery") * galleryIndex)]} onClick={playPause} />
+                }
+                {contentType == "gallery" && project.content.map(image =>
+                  <img className="playerImage playerImageLoader" src={image} onError={(event) => retryContentLoad(event.currentTarget)} onLoad={onContentReady}/>
+                )}
+              </div>
+              {fullscreen && <div className={`fullscreenButtons ${!buttonsShown && "fullscreenButtonsHidden"} ${contentType == "image" ? "fullscreenButtonsSmall" : contentType == "gallery" ? "fullscreenButtonsGallery" : null}`} onMouseEnter={buttonsHover} onMouseLeave={() => {buttonsHoverRef.current = false}}>
+                {(contentType == "audio" || contentType == "video") && <>
+                  <div className="playerControl" onClick={rewind}><img className="playerControlIcon" src={RewindIcon} /></div>
+                  <div className="playerControl" onClick={playPause}><img src={playing ? PauseIcon : PlayIcon} className="playerControlIcon" /></div>
+                  <div className={`playerControl ${looping && "playerControlOn"}`} onClick={loop}><img src={LoopIcon} className="playerControlIcon" /></div>
+                  <p className="playerSliderText playerSliderLeft">
+                    {Math.floor(position / 60)}:{Math.floor(position % 60).toString().padStart(2, "0")}
+                  </p>
+                  {mediaRef.current && <input
+                    className="playerSlider"
+                    style={{ '--slider-progress': `${duration > 0 ? (position / duration) * 100 : 0}%` }}
+                    type="range"
+                    min="0"
+                    step="0.01"
+                    max={duration}
+                    value={position}
+                    onChange={changePosition}
+                    onMouseDown={positionMouseDown}
+                    onTouchStart={positionMouseDown}
+                    onTouchEnd={positionMouseUp}
+                    onMouseUp={positionMouseUp}
+                  />}
+                  <p className="playerSliderText playerSliderRight">
+                    {Math.floor(duration / 60)}:{Math.floor(duration % 60).toString().padStart(2, "0")}
+                  </p>
+                </>}
+                {contentType == "gallery" && <>
+                  <p className="playerGalleryTitle">{project.contentNames[galleryIndex]}</p>
+                  <div className="playerGalleryButton" onClick={galleryPrev}><img className="playerGalleryButtonIcon" src={BackIcon} /></div>
+                  <p className="playerGalleryText">{galleryIndex + 1} of {project.content.length}</p>
+                  <div className="playerGalleryButton" onClick={galleryNext}><img className="playerGalleryButtonIcon" src={PlayIcon} /></div>
+                </>}
+                <div className="playerControl" onClick={toggleFullscreen}><img src={ExitFullscreenIcon} className="playerControlIcon" /></div>
+              </div>}
             </div>
           </div>
-          <div className="playerHeaderButton playerHeaderRight" onClick={exitPlayer}>CLOSE</div>
-        </div>
-        <div className={`playerContent ${(contentReady >= (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) && "playerContentReady"} ${fullscreen && "playerContentFullscreen"}`} onAnimationEnd={onPlayerContentAnimationEnd}>
-          <div className={`fullscreenInterface ${fullscreen && "fullscreenInterfaceOpen"} ${fullscreen && !buttonsShown && "fullscreenInterfaceFocus"}`} ref={fullscreenRef} onMouseMove={showButtons} onClick={showButtons}>
-            <div className="playerContentGrid">
-              {contentType == "video" ? <video className="playerImage" ref={mediaRef} src={project.content[0]} onSeeked={onContentReady} onLoadedData={onVideoLoaded} onClick={playPause} />
-              : <img className="playerImage" onLoad={onContentReady} src={project.content[(contentType == "audio") + (project.contentType == "musicVideo") + ((contentType == "gallery") * galleryIndex)]} onClick={playPause} />
-              }
-              {contentType == "gallery" && project.content.map(image =>
-                <img className="playerImage playerImageLoader" src={image} onLoad={onContentReady}/>
-              )}
-            </div>
-            {fullscreen && <div className={`fullscreenButtons ${!buttonsShown && "fullscreenButtonsHidden"} ${contentType == "image" ? "fullscreenButtonsSmall" : contentType == "gallery" ? "fullscreenButtonsGallery" : null}`} onMouseEnter={buttonsHover} onMouseLeave={() => {buttonsHoverRef.current = false}}>
-              {(contentType == "audio" || contentType == "video") && <>
+          <div className={`playerControls ${(contentReady >= (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) && "playerControlsReady"}`}>
+            {(contentType == "audio" || contentType == "video") && <>
+              <div className="playerControlsTop">
                 <div className="playerControl" onClick={rewind}><img className="playerControlIcon" src={RewindIcon} /></div>
                 <div className="playerControl" onClick={playPause}><img src={playing ? PauseIcon : PlayIcon} className="playerControlIcon" /></div>
                 <div className={`playerControl ${looping && "playerControlOn"}`} onClick={loop}><img src={LoopIcon} className="playerControlIcon" /></div>
+              </div>
+              <div className="playerControlsBottom">
                 <p className="playerSliderText playerSliderLeft">
                   {Math.floor(position / 60)}:{Math.floor(position % 60).toString().padStart(2, "0")}
                 </p>
-                {mediaRef.current && <input
+                {mediaRef.current ? <input
                   className="playerSlider"
                   style={{ '--slider-progress': `${duration > 0 ? (position / duration) * 100 : 0}%` }}
                   type="range"
@@ -416,75 +500,37 @@ const Player = (props) => {
                   onTouchStart={positionMouseDown}
                   onTouchEnd={positionMouseUp}
                   onMouseUp={positionMouseUp}
-                />}
+                /> : <input type="range" className="playerSlider" key="range-loader" />}
                 <p className="playerSliderText playerSliderRight">
                   {Math.floor(duration / 60)}:{Math.floor(duration % 60).toString().padStart(2, "0")}
                 </p>
-              </>}
-              {contentType == "gallery" && <>
+              </div>
+            </>}
+            {project.contentType == "gallery" && <>
+              <div className="playerGalleryTitleGrid">
                 <p className="playerGalleryTitle">{project.contentNames[galleryIndex]}</p>
+                {project.contentNames.map(name => <p className="playerGalleryTitle playerGalleryTitleLoader">{name}</p>)}
+              </div>
+              <div className="playerControlsTop">
                 <div className="playerGalleryButton" onClick={galleryPrev}><img className="playerGalleryButtonIcon" src={BackIcon} /></div>
                 <p className="playerGalleryText">{galleryIndex + 1} of {project.content.length}</p>
                 <div className="playerGalleryButton" onClick={galleryNext}><img className="playerGalleryButtonIcon" src={PlayIcon} /></div>
-              </>}
-              <div className="playerControl" onClick={toggleFullscreen}><img src={ExitFullscreenIcon} className="playerControlIcon" /></div>
-            </div>}
+              </div>
+            </>}
+            <div className="playerLeftButtons">
+              {project.contentType == "musicVideo" && <div className="playerSideButton playerSwitchButton" onClick={switchContentType}>
+              <p>{contentType == "audio" ? "SWITCH TO VIDEO" : "SWITCH TO AUDIO"}</p>
+              </div>}
+              {(!factoryMode && (project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio"))) && <div className="playerSideButton toggleMiniplayerButton" onClick={toggleMiniplayer}>
+                <div className={`checkbox ${miniplayerEnabled && "enabled"}`}>✔</div>
+                <p>CONTINUE WHEN CLOSED</p>
+              </div>}
+            </div>
+            <div className="playerSideButton playerFullscreenButton" onClick={toggleFullscreen}><img className="playerSideButtonIcon" src={FullscreenIcon} /></div>
           </div>
-        </div>
-        <div className={`playerControls ${(contentReady >= (contentType == "audio" ? 2 : contentType == "video" ? 1 : project.content.length)) && "playerControlsReady"}`}>
-          {(contentType == "audio" || contentType == "video") && <>
-            <div className="playerControlsTop">
-              <div className="playerControl" onClick={rewind}><img className="playerControlIcon" src={RewindIcon} /></div>
-              <div className="playerControl" onClick={playPause}><img src={playing ? PauseIcon : PlayIcon} className="playerControlIcon" /></div>
-              <div className={`playerControl ${looping && "playerControlOn"}`} onClick={loop}><img src={LoopIcon} className="playerControlIcon" /></div>
-            </div>
-            <div className="playerControlsBottom">
-              <p className="playerSliderText playerSliderLeft">
-                {Math.floor(position / 60)}:{Math.floor(position % 60).toString().padStart(2, "0")}
-              </p>
-              {mediaRef.current ? <input
-                className="playerSlider"
-                style={{ '--slider-progress': `${duration > 0 ? (position / duration) * 100 : 0}%` }}
-                type="range"
-                min="0"
-                step="0.01"
-                max={duration}
-                value={position}
-                onChange={changePosition}
-                onMouseDown={positionMouseDown}
-                onTouchStart={positionMouseDown}
-                onTouchEnd={positionMouseUp}
-                onMouseUp={positionMouseUp}
-              /> : <input type="range" className="playerSlider" key="range-loader" />}
-              <p className="playerSliderText playerSliderRight">
-                {Math.floor(duration / 60)}:{Math.floor(duration % 60).toString().padStart(2, "0")}
-              </p>
-            </div>
-          </>}
-          {project.contentType == "gallery" && <>
-            <div className="playerGalleryTitleGrid">
-              <p className="playerGalleryTitle">{project.contentNames[galleryIndex]}</p>
-              {project.contentNames.map(name => <p className="playerGalleryTitle playerGalleryTitleLoader">{name}</p>)}
-            </div>
-            <div className="playerControlsTop">
-              <div className="playerGalleryButton" onClick={galleryPrev}><img className="playerGalleryButtonIcon" src={BackIcon} /></div>
-              <p className="playerGalleryText">{galleryIndex + 1} of {project.content.length}</p>
-              <div className="playerGalleryButton" onClick={galleryNext}><img className="playerGalleryButtonIcon" src={PlayIcon} /></div>
-            </div>
-          </>}
-          <div className="playerLeftButtons">
-            {project.contentType == "musicVideo" && <div className="playerSideButton playerSwitchButton" onClick={switchContentType}>
-            <p>{contentType == "audio" ? "SWITCH TO VIDEO" : "SWITCH TO AUDIO"}</p>
-            </div>}
-            {(!factoryMode && (project.contentType == "audio" || (project.contentType == "musicVideo" && contentType == "audio"))) && <div className="playerSideButton toggleMiniplayerButton" onClick={toggleMiniplayer}>
-              <div className={`checkbox ${miniplayerEnabled && "enabled"}`}>✔</div>
-              <p>CONTINUE WHEN CLOSED</p>
-            </div>}
-          </div>
-          <div className="playerSideButton playerFullscreenButton" onClick={toggleFullscreen}><img className="playerSideButtonIcon" src={FullscreenIcon} /></div>
-        </div>
-      </div>}
-    </div>
+        </div>}
+      </div>
+    </>
   );
 };
 

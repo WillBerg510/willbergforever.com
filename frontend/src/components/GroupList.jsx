@@ -7,6 +7,7 @@ import ViewIcon from '../assets/View.svg';
 import LinkIcon from '../assets/Globe.svg';
 import PrevIcon from '../assets/Back.svg';
 import NextIcon from '../assets/Play.svg';
+import LoadingIndicator from '../components/LoadingIndicator.jsx';
 import projectGroups from '../constants/projectGroups.js';
 import { motion, AnimatePresence } from 'motion/react';
 import '../stylesheets/GroupList.css';
@@ -98,6 +99,18 @@ const GroupList = (props) => {
           <img src={NextIcon} />
         </button>
       </div>
+      <AnimatePresence>
+        {(!groupProjects || imagesLoaded < groupProjects.length * 2) &&
+          <motion.div
+            className="loadingIndicatorDiv"
+            animate={{opacity: 1}}
+            exit={{opacity: 0}}
+            transition={{duration: 0.1}}
+          >
+            <LoadingIndicator />
+          </motion.div>
+        }
+      </AnimatePresence>
       <AnimatePresence mode="wait">
         {groupProjects && 
           <motion.div
