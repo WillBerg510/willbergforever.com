@@ -24,7 +24,7 @@ router.get("/verify", async (req, res) => {
 });
 
 // User token acquisition
-router.get("/", async (req, res) => {
+router.post("/", async (req, res) => {
   try {
     const userId = crypto.randomUUID();
     await User.create({userId});

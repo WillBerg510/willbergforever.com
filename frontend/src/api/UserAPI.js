@@ -6,7 +6,7 @@ const userAPI = {
   },
 
   getUser: async () => {
-    return await API.get("/user");
+    return await API.post("/user");
   },
 
   refresh: async () => {

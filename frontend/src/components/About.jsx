@@ -42,7 +42,11 @@ const About = (props) => {
       <div className={`about readMore-${readMore}`} ref={aboutRef}>
         <h1 className="aboutHeading">ABOUT ME</h1>
         <p className="aboutText">
-          Hello, and welcome to this website! My name's Will Berg, a fourth-year computer science student at the University of Florida. I'm an avid creator of personal projects in my free time, having made a wide variety of projects ranging from animated cartoons and digital artwork to original music and cover songs. This website is simply another entry in my long catalog of creations, covering my need to HAVE a catalog of my creations! There's plenty of stuff to explore here, so I hope you stay a while to look through projects, read their newly-written descriptions, enjoy viewing them, and react with emojis.
+          Hello, and welcome to this website!
+          My name's Will Berg, a fourth-year computer science student at the University of Florida.
+          I'm an avid creator of personal projects in my free time, having made a wide variety of projects ranging from animated cartoons and digital artwork to original music and cover songs.
+          This website is simply another entry in my long catalog of creations, covering my need to HAVE a catalog of my creations!
+          There's plenty of stuff to explore here, so I hope you stay a while to look through projects, view content, and enjoy the site's various minigames.
         </p>
         {!readMore && <div className="aboutReadMoreButton" onClick={openReadMore}>
           READ MORE
