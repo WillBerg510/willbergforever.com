@@ -335,7 +335,7 @@
   position: relative;
 }
 
-.collectibleArtwork, .collectibleEpicEffect {
+.collectibleArtwork {
   position: absolute;
   width: calc(100% + 1em);
   left: -0.5em;
@@ -344,20 +344,6 @@
 
 .collectibleArtwork {
   z-index: 5;
-}
-
-.collectibleEpicEffectClip {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
-  z-index: 4;
-}
-
-.collectibleEpicEffect {
-  transform: skewX(-3deg) translate(0.75em);
-  filter: blur(0.03em) brightness(30%);
-  opacity: 0;
 }
 
 .collectibleName {

@@ -97,7 +97,7 @@ const Mission = (props) => {
           3 MINUTES IN {region.name.toUpperCase()}
         </p>
         <div className="missionProgressBar">
-          {mission.userTime >= 1 && <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.2em)`}} />}
+          {mission.userTime >= 1 && <div className="missionProgress" style={{width: `calc(${mission.userTime/1.8}% + 0.3em)`}} />}
         </div>
         <div className="missionLower">
           <p className="missionProgressText">{completed ? "DONE! CLICK TO CLAIM" : `${Math.floor(mission.userTime / 60)}:${String(Math.floor(mission.userTime % 60)).padStart(2, "0")}/3:00`}</p>
