@@ -28,6 +28,7 @@ import CardDraw from '../components/CardDraw.jsx';
 import Account from '../components/Account.jsx';
 
 function App() {
+  const [mobileNoticeDismissed, setMobileNoticeDismissed] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [allUpdatesOpen, setAllUpdatesOpen] = useState(false);
   const [openProject, setOpenProject] = useState(null);
@@ -293,6 +294,13 @@ function App() {
 
   return (
     <div id="app">
+      {!mobileNoticeDismissed && <div className="windowOnTop mobileNoticeOverlay">
+        <div className="mobileNoticeWindow" role="dialog" aria-modal="true" aria-labelledby="mobileNoticeTitle">
+          <p className="mobileNoticeTitle"><strong>NOTE:</strong></p>
+          <p className="mobileNoticeDescription">The mobile version of this website is not complete yet. For the full experience, please visit this website on a desktop. Thank you!</p>
+          <button className="mobileNoticeButton" onClick={() => setMobileNoticeDismissed(true)}>GOT IT!</button>
+        </div>
+      </div>}
       <div
         className={`mainHeading ${initialLoad <= 0 ? "mainHeadingLoaded" : "mainHeadingLoading"} firstOpen-${firstOpen} listMode-${listMode}`}
         style={{display: mainHeadingReady ? "block" : "none"}}

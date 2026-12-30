@@ -18,10 +18,22 @@ const Island = (props) => {
   const [loadedDivision, setLoadedDivision] = useState(null)
   const [islandVisible, setIslandVisible] = useState(false);
   const [returningToRegion, setReturningToRegion] = useState(false);
+  const [visibleRegionCodes, setVisibleRegionCodes] = useState(() => new Set(regions.map(region => region.code)));
+  const [cinematicRegion, setCinematicRegion] = useState(null);
   const islandRef = useRef(null);
   const regionHeaderExiting = useRef(false);
+  const regionPopupTimeout = useRef(null);
+  const commuteCityShortcutActive = useRef(false);
+
+  const clearCinematicZoom = () => {
+    clearTimeout(regionPopupTimeout.current);
+    regionPopupTimeout.current = null;
+    commuteCityShortcutActive.current = false;
+    setCinematicRegion(null);
+  }
 
   const enterRegion = (region) => {
+    clearCinematicZoom();
     if (!region.direction) {
       if (region.holdsProjects) {
         setFocusRegion(region);
@@ -32,6 +44,67 @@ const Island = (props) => {
       setFocusDivision(region);
     }
   }
+
+  useEffect(() => {
+    const handleIslandKeyDown = (event) => {
+      if (!islandVisible || focusRegion || focusDivision || accountMode || raceMode) return;
+      if (event.target instanceof HTMLElement && event.target.closest("input, textarea, select, [contenteditable='true']")) return;
+
+      const digit = event.code.startsWith("Digit")
+        ? event.code.slice(5)
+        : event.code.startsWith("Numpad")
+          ? event.code.slice(6)
+          : null;
+
+      if (digit === "1") {
+        clearTimeout(regionPopupTimeout.current);
+        regionPopupTimeout.current = null;
+        commuteCityShortcutActive.current = false;
+        setVisibleRegionCodes(new Set());
+      } else if (digit === "8") {
+        clearCinematicZoom();
+      } else if (digit && Number(digit) >= 2 && Number(digit) <= 7) {
+        const region = regions[Number(digit) - 2];
+        if (region.code === "city") {
+          if (commuteCityShortcutActive.current) {
+            clearTimeout(regionPopupTimeout.current);
+            regionPopupTimeout.current = null;
+            commuteCityShortcutActive.current = false;
+            setVisibleRegionCodes(previous => {
+              const next = new Set(previous);
+              next.delete(region.code);
+              return next;
+            });
+            return;
+          }
+
+          commuteCityShortcutActive.current = true;
+          setVisibleRegionCodes(previous => {
+            const next = new Set(previous);
+            next.delete(region.code);
+            return next;
+          });
+          setCinematicRegion(region);
+          regionPopupTimeout.current = setTimeout(() => {
+            regionPopupTimeout.current = null;
+            setVisibleRegionCodes(previous => new Set(previous).add(region.code));
+          }, 1000);
+        } else {
+          setVisibleRegionCodes(previous => {
+            const next = new Set(previous);
+            if (next.has(region.code)) next.delete(region.code);
+            else next.add(region.code);
+            return next;
+          });
+        }
+      }
+    };
+
+    document.addEventListener("keydown", handleIslandKeyDown);
+    return () => document.removeEventListener("keydown", handleIslandKeyDown);
+  }, [accountMode, focusDivision, focusRegion, islandVisible, raceMode]);
+
+  useEffect(() => () => clearTimeout(regionPopupTimeout.current), []);
 
   const { data: regionProjects, mutate: getRegionProjects } = useMutation({
     mutationFn: () => focusDivision ? projectsAPI.getFromRegion(`${focusRegion.code}-${focusDivision.code}`)
@@ -78,6 +151,8 @@ const Island = (props) => {
     setFocusDivision(null);
   }
 
+  const cameraRegion = focusRegion || cinematicRegion;
+
   return (
     <motion.div
       ref={islandRef}
@@ -106,8 +181,8 @@ const Island = (props) => {
         className="islandBlurDiv"
         initial={{opacity: 0}}
         animate={{
-          opacity: focusRegion && !focusDivision ? 1 : 0,
-          transition: focusRegion
+          opacity: cameraRegion && !focusDivision ? 1 : 0,
+          transition: cameraRegion
             ? {
                 ease: "easeInOut",
                 duration: focusDivision ? 0.2 : 0.1,
@@ -134,13 +209,13 @@ const Island = (props) => {
           } : { opacity: 0 }}
           animate={{
             opacity: 1,
-            scale: focusRegion ? focusRegion.zoom[0] : 1,
-            x: `${focusRegion ? focusRegion.zoom[1] * focusRegion.zoom[0] : 0}%`,
-            y: `${focusRegion ? focusRegion.zoom[2] * focusRegion.zoom[0] : 0}%`,
+            scale: cameraRegion ? cameraRegion.zoom[0] : 1,
+            x: `${cameraRegion ? cameraRegion.zoom[1] * cameraRegion.zoom[0] : 0}%`,
+            y: `${cameraRegion ? cameraRegion.zoom[2] * cameraRegion.zoom[0] : 0}%`,
             transition: {
               default: {
-                ease: focusRegion ? [.67, 0, .33, 1] : [.5, 0, .15, 1],
-                duration: focusRegion ? 0.5 : 0.6,
+                ease: cameraRegion ? [.67, 0, .33, 1] : [.5, 0, .15, 1],
+                duration: cameraRegion ? 0.5 : 0.6,
               },
             },
           }}
@@ -150,7 +225,7 @@ const Island = (props) => {
           }}
         >
           <AnimatePresence>
-            {!focusRegion && regions.map(region => (region.holdsProjects || !raceMode) && <RegionName key={region.name} region={region} enterRegion={enterRegion} visible={!focusRegion} raceMode={raceMode} />)}
+            {!focusRegion && regions.map(region => (region.holdsProjects || !raceMode) && visibleRegionCodes.has(region.code) && <RegionName key={region.name} region={region} enterRegion={enterRegion} visible={!focusRegion} raceMode={raceMode} />)}
             {!focusRegion && dailyCollectible?.available && !raceMode &&
               <RegionName
                 key="dailyCollectible"
